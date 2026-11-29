@@ -1,2 +1,0 @@
-# SPA fallback (Netlify, Cloudflare Pages): serve the app for any path, e.g. /unlimited
-/*    /index.html   200

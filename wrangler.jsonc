@@ -1,0 +1,11 @@
+// Cloudflare Workers static-assets deploy (`npx wrangler deploy` after `npm run build`).
+// "single-page-application" serves index.html for unknown paths, so /unlimited works.
+// Don't add a public/_redirects catch-all as well: Cloudflare rejects that as an infinite loop.
+{
+  "name": "dexdle",
+  "compatibility_date": "2026-11-27",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  }
+}
