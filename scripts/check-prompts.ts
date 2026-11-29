@@ -3,11 +3,11 @@
 
 import { readFileSync } from 'node:fs';
 import { FILTER_KEYS, poolFor, requiredFor } from '../src/game/filters.ts';
-import { generatePuzzle } from '../src/game/puzzle.ts';
+import { HOLIDAYS, generatePuzzle } from '../src/game/puzzle.ts';
 import { STATS, type Filter, type Pokemon, type Prompt } from '../src/game/types.ts';
 
-const MIN_SPECIES = STATS.length; // fewer than this and no puzzle can be built
-const WARN_SPECIES = 20; // small pools work, but a puzzle repeats often
+const MIN_SPECIES = 70; // smaller pools make for a dull puzzle
+const WARN_SPECIES = 80;
 const PUZZLES_PER_PROMPT = 200;
 
 const readJson = <T>(path: string): T =>
@@ -31,6 +31,8 @@ const known: Partial<Record<keyof Filter, Set<string>>> = {
 };
 
 const errors: string[] = [];
+const titles = new Map<string, string>();
+const pools = new Map<string, string>();
 const warnings: string[] = [];
 const rows: { id: string; title: string; entries: number; species: number }[] = [];
 const seen = new Set<string>();
@@ -56,6 +58,14 @@ for (const prompt of prompts) {
 
   const pool = poolFor(prompt, pokemon);
   const species = new Set(pool.map((p) => p.speciesId)).size;
+
+  // No repeats: two rules must differ in title and in which Pokémon they allow.
+  const title = prompt.title.toLowerCase();
+  if (titles.has(title)) errors.push(`${where}: same title as "${titles.get(title)}"`);
+  titles.set(title, prompt.id);
+  const poolKey = pool.map((p) => p.id).sort((a, b) => a - b).join(',') + '|' + (prompt.require ?? []).join(',');
+  if (pools.has(poolKey)) errors.push(`${where}: allows exactly the same Pokémon as "${pools.get(poolKey)}"`);
+  pools.set(poolKey, prompt.id);
   rows.push({ id: prompt.id, title: prompt.title, entries: pool.length, species });
 
   try {
@@ -82,6 +92,15 @@ for (const prompt of prompts) {
       break;
     }
   }
+}
+
+// Every holiday has exactly one special rule, and every special rule belongs to a holiday.
+for (const h of HOLIDAYS) {
+  const n = prompts.filter((p) => p.holiday === h.key).length;
+  if (n !== 1) errors.push(`holiday "${h.key}" (${h.name}) has ${n} rules; needs exactly 1`);
+}
+for (const p of prompts) {
+  if (p.holiday && !HOLIDAYS.some((h) => h.key === p.holiday)) errors.push(`"${p.id}": unknown holiday "${p.holiday}"`);
 }
 
 rows.sort((a, b) => a.species - b.species);

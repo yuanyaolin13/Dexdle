@@ -33,10 +33,12 @@ interface Props {
   /** Unlimited: start a fresh puzzle. */
   onNewUnlimited: () => void;
   onBackToDaily: () => void;
+  /** Shown in the rule badge on holidays, e.g. "🎄 Christmas special". */
+  special?: string;
 }
 
 /** One playthrough. Remount (via `key`) to start a different puzzle. */
-export function Game({ puzzle, label, isDaily, onPlayUnlimited, onNewUnlimited, onBackToDaily }: Props) {
+export function Game({ puzzle, label, isDaily, onPlayUnlimited, onNewUnlimited, onBackToDaily, special }: Props) {
   const [progress, setProgress] = useState<Progress>(() => loadProgress(puzzle));
   // Scenes play one after another (a catch, then the final result if that throw ended the round).
   const [scenes, setScenes] = useState<Moment[]>([]);
@@ -129,7 +131,7 @@ export function Game({ puzzle, label, isDaily, onPlayUnlimited, onNewUnlimited, 
   const promptCard = (
     <section className="card prompt" style={{ '--prompt': accent, '--prompt-ink': inkOn(accent) } as CSSProperties}>
       <div className="prompt-top">
-        <span className="prompt-badge">{isDaily ? `${label} · Today’s rule` : 'Unlimited rule'}</span>
+        <span className="prompt-badge">{isDaily ? `${label} · ${special ?? 'Today’s rule'}` : 'Unlimited rule'}</span>
         {!isDaily && (
           <span className="unlimited-actions">
             <button type="button" className="btn small-btn" onClick={onBackToDaily}>
@@ -156,18 +158,20 @@ export function Game({ puzzle, label, isDaily, onPlayUnlimited, onNewUnlimited, 
     <>
       {locked ? (
         <div className="play is-done">
-          {promptCard}
-          <Results
-            puzzle={puzzle}
-            scored={scored}
-            summary={summary}
-            label={label}
-            isDaily={isDaily}
-            onPlayUnlimited={onPlayUnlimited}
-            onNewUnlimited={onNewUnlimited}
-            onRestart={restart}
-            onUndo={canUndo ? undo : undefined}
-          />
+          <div className="play-side">{promptCard}</div>
+          <div className="play-main">
+            <Results
+              puzzle={puzzle}
+              scored={scored}
+              summary={summary}
+              label={label}
+              isDaily={isDaily}
+              onPlayUnlimited={onPlayUnlimited}
+              onNewUnlimited={onNewUnlimited}
+              onRestart={restart}
+              onUndo={canUndo ? undo : undefined}
+            />
+          </div>
         </div>
       ) : (
         // Two columns on wide screens (rule + team | picker) so a whole round fits on one screen.
@@ -184,16 +188,18 @@ export function Game({ puzzle, label, isDaily, onPlayUnlimited, onNewUnlimited, 
               onUndo={canUndo ? undo : undefined}
             />
           </div>
-          <Picker
-            key={picks.length}
-            puzzle={puzzle}
-            all={POKEMON}
-            team={team}
-            stat={current!}
-            total={summary.total}
-            lastLine={last && `Gotcha! ${last.pokemon.name} added ${last.value} ${STAT_LABELS[last.stat]}.`}
-            onThrow={choose}
-          />
+          <div className="play-main">
+            <Picker
+              key={picks.length}
+              puzzle={puzzle}
+              all={POKEMON}
+              team={team}
+              stat={current!}
+              total={summary.total}
+              lastLine={last && `Gotcha! ${last.pokemon.name} added ${last.value} ${STAT_LABELS[last.stat]}.`}
+              onThrow={choose}
+            />
+          </div>
         </div>
       )}
 

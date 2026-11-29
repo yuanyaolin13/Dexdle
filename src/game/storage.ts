@@ -1,3 +1,4 @@
+import { POKEMON_BY_ID } from './data.ts';
 import type { Pick, Puzzle } from './puzzle.ts';
 
 // Progress lives in localStorage, keyed by seed, so a refresh doesn't lose (or reroll) a game.
@@ -15,7 +16,7 @@ export interface Progress {
 }
 
 const gameKey = (seed: string) => `dexdle:game:${seed}`;
-const UNLIMITED_SEED_KEY = 'dexdle:unlimited-seed';
+const UNLIMITED_KEY = 'dexdle:unlimited';
 
 function read<T>(key: string): T | null {
   try {
@@ -42,7 +43,9 @@ export function loadProgress(puzzle: Puzzle): Progress {
   const picks = saved.picks;
   const valid =
     picks.length <= 6 &&
-    picks.every((p, i) => p.stat === puzzle.order[i] && puzzle.poolIds.has(p.pokemonId));
+    // Each pick was checked against the rule when it was thrown; here it only has to be a real Pokémon,
+    // so tightening a rule later doesn't wipe out results players already have.
+    picks.every((p, i) => p.stat === puzzle.order[i] && POKEMON_BY_ID.has(p.pokemonId));
   return valid ? { picks, locked: !!saved.locked && picks.length > 0 } : empty;
 }
 
@@ -50,12 +53,22 @@ export function saveProgress(puzzle: Puzzle, progress: Progress) {
   write(gameKey(puzzle.seed), { promptId: puzzle.prompt.id, ...progress } satisfies SavedGame);
 }
 
-export function loadUnlimitedSeed(): string | null {
-  return read<string>(UNLIMITED_SEED_KEY);
+/** Unlimited mode: the puzzle in progress, plus every rule already dealt (rule id -> when). */
+export interface UnlimitedState {
+  current: { seed: string; promptId: string } | null;
+  seen: Record<string, number>;
 }
 
-export function saveUnlimitedSeed(seed: string) {
-  write(UNLIMITED_SEED_KEY, seed);
+export function loadUnlimited(): UnlimitedState {
+  const saved = read<UnlimitedState>(UNLIMITED_KEY);
+  return {
+    current: saved?.current ?? null,
+    seen: saved?.seen && typeof saved.seen === 'object' ? saved.seen : {},
+  };
+}
+
+export function saveUnlimited(state: UnlimitedState) {
+  write(UNLIMITED_KEY, state);
 }
 
 const HELP_SEEN_KEY = 'dexdle:help-seen';

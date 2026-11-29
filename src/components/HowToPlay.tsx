@@ -41,23 +41,21 @@ export function HowToPlay({ onClose }: { onClose: () => void }) {
             <h3>How to play</h3>
             <ol className="how-list">
               <li>
-                The <strong>target BST</strong> is a mystery stat line: one stat each from six different Pokémon, like
-                Bulbasaur’s Attack plus Charmander’s Defense, added up.
+                The <strong>target BST</strong> is one stat from each of six mystery Pokémon, added up.
               </li>
               <li>
-                The game calls out a stat at random, like <strong>“HP!”</strong>. Pick a Pokémon and its HP joins your
-                total. Then the next stat is called. Build a team of <strong>up to 6</strong> that adds up to the target.
+                Each turn a stat is called, like <strong>HP</strong>. Pick a Pokémon and that stat joins your
+                total. Up to <strong>6</strong> picks.
               </li>
               <li>
-                Stats stay hidden until you select a Pokémon. Follow the rule (like <em>Grass types only</em>): throw
-                one that doesn’t fit and <strong>it bounces off</strong>. Each Pokémon can join once.
+                Stats show when you select a Pokémon. Follow the rule: a Pokémon that doesn’t fit
+                <strong> bounces off</strong>. No repeats.
               </li>
               <li>
-                Made a mistake? <strong>↶ Undo</strong> (or ⌘Z / Ctrl+Z). Press <strong>Lock in</strong> when
-                you’re happy.
+                <strong>Undo</strong> anytime (⌘Z / Ctrl+Z). <strong>Lock in</strong> when you’re close.
               </li>
               <li>
-                Catch the exact Pokémon a mystery stat came from, on that stat’s turn, for a <strong>✨ Shiny find</strong>!
+                Pick the exact mystery Pokémon on its stat’s turn for a <strong>Shiny find</strong>.
               </li>
             </ol>
           </section>

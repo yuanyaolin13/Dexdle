@@ -82,6 +82,8 @@ export interface Filter {
   bst?: Range;
   weightKg?: Range;
   heightM?: Range;
+  /** Matches if ANY of these filters match (for "this or that" across different fields). */
+  any?: Filter[];
 }
 
 export interface Prompt {
@@ -91,4 +93,8 @@ export interface Prompt {
   filter?: Filter;
   /** Species names that must be on the player's team (any form counts). */
   require?: string[];
+  /** A beginner-friendly rule (one type or one region). The first daily cycle serves these first. */
+  easy?: boolean;
+  /** A holiday special (key from HOLIDAYS in puzzle.ts): only served on that holiday. */
+  holiday?: string;
 }

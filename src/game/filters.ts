@@ -43,7 +43,8 @@ export function matchesFilter(p: Pokemon, f: Filter = {}): boolean {
     (!f.names || f.names.some((n) => normalize(n) === normalize(p.name))) &&
     inRange(p.bst, f.bst) &&
     inRange(p.weightKg, f.weightKg) &&
-    inRange(p.heightM, f.heightM)
+    inRange(p.heightM, f.heightM) &&
+    (!f.any || f.any.some((sub) => matchesFilter(p, sub)))
   );
 }
 
@@ -64,5 +65,5 @@ export function requiredFor(prompt: Prompt, pool: Pokemon[]): Pokemon[] {
 export const FILTER_KEYS = [
   'types', 'allTypes', 'notTypes', 'typeCount', 'gens', 'colors', 'shapes', 'habitats',
   'eggGroups', 'tags', 'notTags', 'stages', 'fullyEvolved', 'startsWith', 'nameLength', 'names',
-  'bst', 'weightKg', 'heightM',
+  'bst', 'weightKg', 'heightM', 'any',
 ] as const satisfies readonly (keyof Filter)[];

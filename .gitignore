@@ -6,3 +6,6 @@ dist
 # Cloudflare Wrangler
 .wrangler
 .dev.vars*
+
+# Sound effects being auditioned (see scripts/sfx-audition.mjs)
+sfx-candidates/

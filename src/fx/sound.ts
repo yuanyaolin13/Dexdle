@@ -1,6 +1,9 @@
 // Chiptune sounds in the style of the Gen 3–5 handhelds (GBA / DS): pulse-wave leads at 12.5 / 25 / 50%
 // duty, a triangle bass, and a noise channel for clicks and drums, all synthesized from original melodies.
-// The one exception is Pokémon cries, streamed from PokeAPI (like the sprites) and decoded on demand.
+//
+// Any of them can be replaced by a sound file: drop a file named after its slot (e.g. `shake.ogg`) into
+// src/sfx/ — see src/sfx/README.md. Slots without a file keep the synthesized sound.
+// Pokémon cries are streamed from PokeAPI (like the sprites) and decoded on demand.
 
 import type { BallId } from '../game/scoring.ts';
 import { JACKPOT_DELAY, WOBBLE_GAP, WOBBLE_START, revealAt, wobbleCount } from './timing.ts';
@@ -30,7 +33,10 @@ let ctx: AudioContext | null = null;
 /** Creates/resumes the audio context. Call it from a click or key handler so browsers allow sound. */
 export function primeAudio(): AudioContext | null {
   if (muted || typeof AudioContext === 'undefined') return null;
-  ctx ??= new AudioContext();
+  if (!ctx) {
+    ctx = new AudioContext();
+    preloadSlots(ctx);
+  }
   if (ctx.state === 'suspended') void ctx.resume();
   return ctx;
 }
@@ -83,31 +89,117 @@ interface Bus {
   noise(at: number, dur: number, gain: number, bright: number): void;
   /** A Pokémon's cry, played once it has loaded (skipped if the bus was stopped first). */
   cry(pokemonId: number, at: number, gain: number): void;
-  /** Fade out everything this bus scheduled, including notes that haven't started yet. */
+  /** A decoded sound file; `fallback` plays instead if it fails to load or decode. */
+  sample(url: string, at: number, gain: number, fallback?: () => void): void;
+  /** Fade out everything this bus scheduled, including notes that haven't started yet (a skip). */
   stop(): void;
+  /** Let everything finish playing, then clean up (a natural end). */
+  release(): void;
 }
 
 // ---- Pokémon cries ----
 
 const CRY_BASE = 'https://raw.githubusercontent.com/PokeAPI/cries/main/cries/pokemon/latest';
-const cries = new Map<number, Promise<AudioBuffer | null>>();
+const audioCache = new Map<string, Promise<AudioBuffer | null>>();
 
-function loadCry(c: AudioContext, id: number): Promise<AudioBuffer | null> {
-  let cry = cries.get(id);
-  if (!cry) {
-    cry = fetch(`${CRY_BASE}/${id}.ogg`)
-      .then((res) => (res.ok ? res.arrayBuffer() : Promise.reject(new Error(`cry ${id}: ${res.status}`))))
+/** Fetch and decode an audio file once; resolves to null if it's missing or can't be decoded. */
+function loadAudio(c: AudioContext, url: string): Promise<AudioBuffer | null> {
+  let audio = audioCache.get(url);
+  if (!audio) {
+    audio = fetch(url)
+      .then((res) => (res.ok ? res.arrayBuffer() : Promise.reject(new Error(`${url}: ${res.status}`))))
       .then((data) => c.decodeAudioData(data))
-      .catch(() => null); // offline, or a browser that can't decode Ogg: just no cry
-    cries.set(id, cry);
+      .catch(() => null); // offline, or a format this browser can't decode
+    audioCache.set(url, audio);
   }
-  return cry;
+  return audio;
 }
+
+const cryUrl = (id: number) => `${CRY_BASE}/${id}.ogg`;
 
 /** Start fetching a cry early (e.g. on hover) so it plays without a delay. */
 export function preloadCry(id: number) {
   if (muted || !ctx) return;
-  void loadCry(ctx, id);
+  void loadAudio(ctx, cryUrl(id));
+}
+
+// ---- Sound-file slots (src/sfx) ----
+
+/** Every sound that can be replaced by a file in src/sfx/ (named `<slot>.ogg`, `.mp3`, `.wav`, …). */
+export const SLOTS = [
+  'throw', // ball thrown and opening, capture beam (each throw)
+  'land', // ball hits the ground
+  'shake', // one shake (plays once per shake: 3 on a catch, 1 when it breaks free)
+  'lock', // ball locks shut
+  'gotcha', // a throw that counted
+  'result-master', // final result: exact
+  'result-ultra', // final result: within 5
+  'result-great', // final result: within 12
+  'result-poke', // final result: within 25
+  'result-miss', // final result: further off ("It broke free!")
+  'shiny', // shiny find celebration
+  'bounce', // a throw that didn't fit the rule
+  'select', // picking a Pokémon from the list (its cry plays right after)
+  'cursor', // moving the ▶ cursor with ↑ ↓
+] as const;
+export type Slot = (typeof SLOTS)[number];
+
+/** Volume for sound files per slot (1 = as recorded). Packs differ in loudness; tune here. */
+const SLOT_VOLUME: Partial<Record<Slot, number>> = {
+  shake: 0.8,
+  cursor: 0.5,
+  select: 0.7,
+};
+const DEFAULT_SLOT_VOLUME = 0.8;
+
+// Vite finds the files at build time and gives each a cache-busted URL.
+const SLOT_FILES = import.meta.glob('../sfx/*.{ogg,mp3,wav,m4a,webm,aac,flac}', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+}) as Record<string, string>;
+
+const MIME: Record<string, string> = {
+  ogg: 'audio/ogg',
+  mp3: 'audio/mpeg',
+  wav: 'audio/wav',
+  m4a: 'audio/mp4',
+  aac: 'audio/aac',
+  webm: 'audio/webm',
+  flac: 'audio/flac',
+};
+
+let slotUrls: Partial<Record<Slot, string>> | null = null;
+
+/** The file for each slot that this browser can play (prefers whichever format it supports). */
+function slotUrl(slot: Slot): string | undefined {
+  if (!slotUrls) {
+    slotUrls = {};
+    const probe = typeof Audio === 'undefined' ? null : new Audio();
+    for (const [path, url] of Object.entries(SLOT_FILES)) {
+      const m = path.match(/\/([\w-]+)\.(\w+)$/);
+      if (!m || !(SLOTS as readonly string[]).includes(m[1])) continue;
+      const name = m[1] as Slot;
+      const playable = !probe || probe.canPlayType(MIME[m[2].toLowerCase()] ?? '') !== '';
+      if (playable && !slotUrls[name]) slotUrls[name] = url;
+    }
+  }
+  return slotUrls[slot];
+}
+
+/** Fetch and decode every slot file early, so the first throw isn't silent while they load. */
+function preloadSlots(c: AudioContext) {
+  for (const slot of SLOTS) {
+    const url = slotUrl(slot);
+    if (url) void loadAudio(c, url);
+  }
+}
+
+/** Play the slot's sound file if there is one, otherwise the synthesized version. */
+function play(b: Bus, slot: Slot, at: number, synth: () => void) {
+  const url = slotUrl(slot);
+  if (url) b.sample(url, at, SLOT_VOLUME[slot] ?? DEFAULT_SLOT_VOLUME, synth);
+  else synth();
 }
 
 function createBus(c: AudioContext, volume = 0.5): Bus {
@@ -116,6 +208,36 @@ function createBus(c: AudioContext, volume = 0.5): Bus {
   out.connect(c.destination);
   const start = c.currentTime + 0.02;
   let stopped = false;
+  let releasing = false;
+  /** Latest time (audio clock) anything on this bus is scheduled to finish. */
+  let end = start;
+  /** Sound files / cries still loading (they may extend `end` once they arrive). */
+  let pending = 0;
+  const extend = (t: number) => {
+    end = Math.max(end, t);
+  };
+
+  /** After release(): disconnect once nothing is loading and everything has finished. */
+  const disconnectWhenDone = () => {
+    if (stopped) return;
+    const remaining = end - c.currentTime;
+    if (pending === 0 && remaining <= 0) {
+      out.disconnect();
+      return;
+    }
+    setTimeout(disconnectWhenDone, Math.max(100, remaining * 1000 + 100));
+  };
+
+  const playBuffer = (buffer: AudioBuffer, at: number, gain: number) => {
+    const src = c.createBufferSource();
+    src.buffer = buffer;
+    const env = c.createGain();
+    env.gain.value = gain;
+    src.connect(env).connect(out);
+    const t = Math.max(c.currentTime, start + at);
+    src.start(t);
+    extend(t + buffer.duration);
+  };
 
   return {
     note(midi, at, dur, { wave = 'pulse25', gain = 0.12, slideTo, hold = 0, vibrato = 0, vibratoRate = 6 } = {}) {
@@ -148,6 +270,7 @@ function createBus(c: AudioContext, volume = 0.5): Bus {
       osc.connect(env).connect(out);
       osc.start(t);
       osc.stop(t + dur + 0.05);
+      extend(t + dur + 0.05);
     },
     noise(at, dur, gain, bright) {
       const t = start + at;
@@ -169,17 +292,28 @@ function createBus(c: AudioContext, volume = 0.5): Bus {
       src.connect(env).connect(out);
       src.start(t);
       src.stop(t + dur);
+      extend(t + dur);
     },
     cry(pokemonId, at, gain) {
-      void loadCry(c, pokemonId).then((buffer) => {
-        if (!buffer || stopped) return;
-        const src = c.createBufferSource();
-        src.buffer = buffer;
-        const env = c.createGain();
-        env.gain.value = gain;
-        src.connect(env).connect(out);
-        src.start(Math.max(c.currentTime, start + at));
+      pending++;
+      void loadAudio(c, cryUrl(pokemonId)).then((buffer) => {
+        pending--;
+        if (buffer && !stopped) playBuffer(buffer, at, gain);
       });
+    },
+    sample(url, at, gain, fallback) {
+      pending++;
+      void loadAudio(c, url).then((buffer) => {
+        pending--;
+        if (stopped) return;
+        if (buffer) playBuffer(buffer, at, gain);
+        else fallback?.();
+      });
+    },
+    release() {
+      if (releasing || stopped) return;
+      releasing = true;
+      disconnectWhenDone();
     },
     stop() {
       stopped = true;
@@ -305,29 +439,43 @@ interface CatchSound {
   instant: boolean;
 }
 
+export interface SoundHandle {
+  /** Cut it off now (the player skipped). */
+  stop(): void;
+  /** Let it ring out (the scene ended on its own). */
+  release(): void;
+}
+
 /**
- * Sound for one ball: (throw and capture beam), landing, shakes, the lock click, then the tier's
- * reveal, and for a shiny find the sparkle and the fanfare. Cries only play when picking (playSelect).
- * Returns a function that cuts it off, for when the player skips the animation.
+ * Sound for one ball: (throw and capture beam), landing, shakes, the lock click, then the reveal —
+ * "gotcha" for a throw, or the tier's result when the team is locked in — and for a shiny find the
+ * sparkle and fanfare. Each part uses its src/sfx file if there is one. Cries only play when picking.
  */
-export function playCatch({ tier, pokemonId, jackpot, instant }: CatchSound): () => void {
+export function playCatch({ tier, pokemonId, jackpot, instant }: CatchSound): SoundHandle {
   const c = primeAudio();
-  if (!c) return () => {};
+  if (!c) return { stop: () => {}, release: () => {} };
   const bus = createBus(c);
   const reveal = instant ? 0 : revealAt(tier);
-  if (pokemonId !== undefined && !instant) throwAndCapture(bus);
+  const isThrow = pokemonId !== undefined;
+  if (isThrow && !instant) play(bus, 'throw', 0, () => throwAndCapture(bus));
   if (!instant) {
-    landTink(bus, WOBBLE_START - 0.06);
-    for (let i = 0; i < wobbleCount(tier); i++) shakeDok(bus, WOBBLE_START + i * WOBBLE_GAP + WOBBLE_GAP / 2);
-    if (tier !== 'miss') lockClick(bus, reveal - 0.1);
+    const landAt = WOBBLE_START - 0.06;
+    play(bus, 'land', landAt, () => landTink(bus, landAt));
+    for (let i = 0; i < wobbleCount(tier); i++) {
+      const shakeAt = WOBBLE_START + i * WOBBLE_GAP + WOBBLE_GAP / 2;
+      play(bus, 'shake', shakeAt, () => shakeDok(bus, shakeAt));
+    }
+    if (tier !== 'miss') play(bus, 'lock', reveal - 0.1, () => lockClick(bus, reveal - 0.1));
   }
-  REVEAL[tier](bus, reveal);
+  play(bus, isThrow ? 'gotcha' : `result-${tier}`, reveal, () => REVEAL[tier](bus, reveal));
   if (jackpot) {
     const at = reveal + JACKPOT_DELAY;
-    shinySparkle(bus, at);
-    jackpotFanfare(bus, at + 0.55);
+    play(bus, 'shiny', at, () => {
+      shinySparkle(bus, at);
+      jackpotFanfare(bus, at + 0.55);
+    });
   }
-  return bus.stop;
+  return { stop: bus.stop, release: bus.release };
 }
 
 /** Throw that doesn't count: the dull "bump" of walking into a wall. */
@@ -335,10 +483,12 @@ export function playBounce() {
   const c = primeAudio();
   if (!c) return;
   const bus = createBus(c);
-  bus.note(40, 0, 0.12, { wave: 'pulse50', gain: 0.14, slideTo: 36 });
-  bus.noise(0, 0.08, 0.18, 0.1);
-  bus.note(40, 0.13, 0.1, { wave: 'pulse50', gain: 0.1, slideTo: 35 });
-  setTimeout(bus.stop, 600);
+  play(bus, 'bounce', 0, () => {
+    bus.note(40, 0, 0.12, { wave: 'pulse50', gain: 0.14, slideTo: 36 });
+    bus.noise(0, 0.08, 0.18, 0.1);
+    bus.note(40, 0.13, 0.1, { wave: 'pulse50', gain: 0.1, slideTo: 35 });
+  });
+  bus.release();
 }
 
 /** Choosing a Pokémon: the A-button blip, then its cry, like opening its Pokédex entry. */
@@ -346,10 +496,12 @@ export function playSelect(pokemonId: number) {
   const c = primeAudio();
   if (!c) return;
   const bus = createBus(c);
-  bus.note(88, 0, 0.04, { wave: 'pulse12', gain: 0.07 });
-  bus.note(95, 0.04, 0.06, { wave: 'pulse12', gain: 0.06 });
+  play(bus, 'select', 0, () => {
+    bus.note(88, 0, 0.04, { wave: 'pulse12', gain: 0.07 });
+    bus.note(95, 0.04, 0.06, { wave: 'pulse12', gain: 0.06 });
+  });
   bus.cry(pokemonId, 0.08, 0.45);
-  setTimeout(bus.stop, 3000);
+  bus.release();
 }
 
 /** Moving the menu cursor: a tiny tick. */
@@ -357,6 +509,6 @@ export function playCursor() {
   const c = primeAudio();
   if (!c) return;
   const bus = createBus(c);
-  bus.note(91, 0, 0.025, { wave: 'pulse12', gain: 0.05 });
-  setTimeout(bus.stop, 200);
+  play(bus, 'cursor', 0, () => bus.note(91, 0, 0.025, { wave: 'pulse12', gain: 0.05 }));
+  bus.release();
 }

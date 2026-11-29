@@ -84,7 +84,7 @@ export function Results({ puzzle, scored, summary, label, isDaily, onPlayUnlimit
           </>
         )}
       </div>
-      {isDaily && <p className="muted small">Unlimited mode is unlocked! A new daily puzzle arrives at midnight.</p>}
+      {isDaily && <p className="muted small">A new daily puzzle arrives at midnight Eastern time.</p>}
 
       <h3>Your team</h3>
       <ul className="team is-yours">

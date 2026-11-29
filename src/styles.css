@@ -2022,3 +2022,285 @@ a.logo {
   text-decoration: none;
   cursor: pointer;
 }
+
+/* ======================================================================================
+   Desktop Pokédex (900px and wider): a top band across the device (lens, lights, sound/help
+   buttons, and the logo centered in its own space), with two halves below joined by a hinge:
+   the rule and your team on the left screen, the picker on the right. Below 900px none of
+   this applies: the device-only pieces are hidden and the wrappers don't take part in
+   layout, so phones look exactly as before.
+   ====================================================================================== */
+
+.dex-device-top,
+.dex-hinge {
+  display: none;
+}
+
+.dex-device,
+.play-main {
+  display: contents;
+}
+
+@media (min-width: 900px) {
+  .dex-top {
+    display: none;
+  }
+
+  .app {
+    max-width: 1260px;
+    padding-top: 24px;
+  }
+
+  .dex-device {
+    --hinge: 30px;
+    --pad: 28px;
+    --band: 96px;
+    display: block;
+    position: relative;
+    isolation: isolate;
+    padding: calc(var(--band) + 22px) var(--pad) var(--pad);
+  }
+
+  /* The two halves of the shell */
+  .dex-device::before,
+  .dex-device::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    bottom: 0;
+    width: calc(50% - var(--hinge) / 2);
+    border: 4px solid #2b2838;
+    background: linear-gradient(170deg, #ef3b2c, #cf2316 60%, #b51d12);
+    box-shadow:
+      inset 0 4px 0 rgb(255 255 255 / 0.25),
+      inset 0 -6px 0 rgb(0 0 0 / 0.18),
+      8px 10px 0 #2b2838;
+  }
+
+  /* Both halves start just under the top band (tucked a little beneath it) */
+  .dex-device::before {
+    left: 0;
+    top: calc(var(--band) - 14px);
+    border-radius: 10px 10px 10px 28px;
+  }
+
+  .dex-device::after {
+    right: 0;
+    top: calc(var(--band) - 14px);
+    border-radius: 10px 10px 28px 10px;
+  }
+
+  /* The hinge: three flat segments on a dark pin, filling the gap between the halves */
+  .dex-hinge {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    position: absolute;
+    z-index: -1;
+    left: calc(50% - var(--hinge) / 2);
+    width: var(--hinge);
+    top: calc(var(--band) + 10px);
+    bottom: 34px;
+  }
+
+  /* The pin running through the barrels */
+  .dex-hinge::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    bottom: 0;
+    left: calc(50% - 4px);
+    width: 8px;
+    border-radius: 4px;
+    background: #2b2838;
+  }
+
+  /* Flat, like the rest of the shell: one red, the same outline, the same soft top highlight */
+  .dex-hinge i {
+    flex: 1;
+    border: 3px solid #2b2838;
+    border-radius: 10px;
+    background: #b51d12;
+    box-shadow: inset 0 3px 0 rgb(255 255 255 / 0.2);
+  }
+
+  /* Top band, across the whole device: lens and lights on the left, the logo centered, sound/help on the right */
+  .dex-device-top {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: var(--band);
+    padding: 0 var(--pad);
+    border: 4px solid #2b2838;
+    border-radius: 28px 28px 14px 14px;
+    background: linear-gradient(175deg, #f2412f, #d42717 70%, #bd1f13);
+    box-shadow:
+      inset 0 4px 0 rgb(255 255 255 / 0.28),
+      inset 0 -5px 0 rgb(0 0 0 / 0.2),
+      8px 8px 0 #2b2838;
+  }
+
+  .dex-device-top .dex-lights {
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .dex-device-top .dex-lens {
+    width: 62px;
+    height: 62px;
+    border-width: 5px;
+    margin-right: 12px;
+  }
+
+  .dex-device-top .dex-light {
+    width: 16px;
+    height: 16px;
+  }
+
+  /* Sound and help, on the right of the top band, each with a label underneath */
+  .dex-buttons {
+    display: flex;
+    gap: 16px;
+    margin-left: auto;
+  }
+
+  .dex-button {
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+  }
+
+  .dex-button-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #ffe1d8;
+    text-shadow: none;
+  }
+
+  .dex-buttons .icon-btn {
+    width: 42px;
+    height: 42px;
+    border-width: 3px;
+    background: #2b2838;
+    color: #fffaee;
+    box-shadow: inset 0 -4px 0 rgb(0 0 0 / 0.45), 0 3px 0 #1a1822;
+  }
+
+  .dex-buttons .icon-btn:active {
+    transform: translateY(2px);
+    box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.45);
+  }
+
+  .dex-buttons .icon-btn svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  /* The logo, centered in the top band */
+  .dex-device-logo {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    translate: -50% -50%;
+    padding-top: 4px; /* the logo font sits high in its line box */
+    font-size: 2.9rem;
+    line-height: 1;
+  }
+
+  /* One column per half, each in its own screen bezel */
+  .dex-device .play {
+    gap: 0 calc(var(--hinge) + 2 * var(--pad));
+  }
+
+  .dex-device .play.is-done {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dex-device .play-side,
+  .dex-device .play-main {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    position: relative;
+    padding: 26px 18px 18px;
+    border: 4px solid #2b2838;
+    border-radius: 14px 14px 14px 48px;
+    background: #dcd8cf;
+    box-shadow: inset 0 3px 0 rgb(255 255 255 / 0.6);
+  }
+
+  .dex-device .play-main {
+    border-radius: 14px 14px 48px 14px;
+  }
+
+  .dex-device .play-main > .card {
+    flex: 1;
+  }
+
+  /* Two red dots on the left screen's bezel */
+  .dex-device .play-side::before,
+  .dex-device .play-side::after {
+    content: '';
+    position: absolute;
+    top: 7px;
+    width: 10px;
+    height: 10px;
+    border: 2px solid #2b2838;
+    border-radius: 50%;
+    background: #e3350d;
+  }
+
+  .dex-device .play-side::before {
+    left: calc(50% - 20px);
+  }
+
+  .dex-device .play-side::after {
+    left: calc(50% + 6px);
+  }
+}
+
+/* ---- Desktop only: the Poké Ball wallpaper slowly drifts ----
+   The pattern moves to its own fixed layer and slides by exactly one 120px tile per loop, so it
+   repeats seamlessly. Moving a layer (transform) is cheap for the browser, unlike animating the
+   page background itself. Phones keep the still background above. */
+
+@media (min-width: 900px) {
+  body {
+    background-image: none;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    inset: -120px; /* one tile of slack on every side, so the edges never show while it moves */
+    z-index: -1;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='none' stroke='%232b2838' stroke-opacity='.07' stroke-width='3'%3E%3Ccircle cx='30' cy='30' r='17'/%3E%3Cpath d='M13 30h11m12 0h11'/%3E%3Ccircle cx='30' cy='30' r='6'/%3E%3Ccircle cx='90' cy='90' r='17'/%3E%3Cpath d='M73 90h11m12 0h11'/%3E%3Ccircle cx='90' cy='90' r='6'/%3E%3C/g%3E%3C/svg%3E");
+    animation: wallpaper-drift 30s linear infinite;
+  }
+
+  @keyframes wallpaper-drift {
+    to {
+      transform: translate(120px, 120px);
+    }
+  }
+}
+
+@media (min-width: 900px) and (prefers-color-scheme: dark) {
+  body::after {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.05' stroke-width='3'%3E%3Ccircle cx='30' cy='30' r='17'/%3E%3Cpath d='M13 30h11m12 0h11'/%3E%3Ccircle cx='30' cy='30' r='6'/%3E%3Ccircle cx='90' cy='90' r='17'/%3E%3Cpath d='M73 90h11m12 0h11'/%3E%3Ccircle cx='90' cy='90' r='6'/%3E%3C/g%3E%3C/svg%3E");
+  }
+}
+
+@media (min-width: 900px) and (prefers-reduced-motion: reduce) {
+  body::after {
+    animation: none;
+  }
+}

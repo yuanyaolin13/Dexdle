@@ -42,8 +42,8 @@ Dexdle Daily #1
 
 ## Features
 
-- **Daily puzzle:** the same puzzle for everyone each day, with over 100 rules that rotate without repeats.
-- **Unlimited mode:** endless random puzzles at `/unlimited`, unlocked once you finish the daily.
+- **Daily puzzle:** the same puzzle for everyone each day (new at midnight Eastern), with over 100 rules that rotate without repeats, plus holiday specials for Christmas, Halloween and more.
+- **Unlimited mode:** endless random puzzles at `/unlimited`, never repeating a rule until you've seen them all.
 - **Every Pokémon:** all 1,025 species plus Alolan, Galarian, Hisuian and Paldean forms, with real sprites and cries.
 - **Game-feel:** a Poké Ball catch scene for every throw, tiered reveals, and a full shiny celebration.
 - **Chiptune sound:** Gen 3–5 style effects, synthesized in the browser.

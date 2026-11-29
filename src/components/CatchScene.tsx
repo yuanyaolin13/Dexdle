@@ -45,15 +45,21 @@ export function CatchScene({ moment, onDone }: { moment: Moment; onDone: () => v
 
   useEffect(() => {
     const reveal = instant ? 0 : revealAt(tier);
-    const stopSound = playCatch({ tier, jackpot, instant, pokemonId: moment.caught?.id });
+    const sound = playCatch({ tier, jackpot, instant, pokemonId: moment.caught?.id });
+    let endedNaturally = false;
     const timers = [
       setTimeout(() => setPhase('reveal'), reveal * 1000),
-      setTimeout(onDone, sceneLength(tier, jackpot, instant) * 1000),
+      setTimeout(() => {
+        endedNaturally = true;
+        onDone();
+      }, sceneLength(tier, jackpot, instant) * 1000),
     ];
     if (jackpot) timers.push(setTimeout(() => setPhase('jackpot'), (reveal + JACKPOT_DELAY) * 1000));
     return () => {
       timers.forEach(clearTimeout);
-      stopSound();
+      // Skipped: cut the sound. Ended on its own: let a longer jingle ring out.
+      if (endedNaturally) sound.release();
+      else sound.stop();
     };
   }, [instant, tier, jackpot, onDone, moment.caught]);
 
