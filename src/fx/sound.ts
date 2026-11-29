@@ -5,7 +5,7 @@
 import type { BallId } from '../game/scoring.ts';
 import { JACKPOT_DELAY, WOBBLE_GAP, WOBBLE_START, revealAt, wobbleCount } from './timing.ts';
 
-const MUTE_KEY = 'statmon:muted';
+const MUTE_KEY = 'dexdle:muted';
 
 let muted = false;
 try {
@@ -299,15 +299,15 @@ function jackpotFanfare(b: Bus, at: number) {
 
 interface CatchSound {
   tier: BallId;
-  /** Play the throw/capture effects and this Pokémon's cry (catches only, not the final result). */
+  /** The Pokémon being thrown: plays the throw/capture effects (catches only, not the final result). */
   pokemonId?: number;
   jackpot: boolean;
   instant: boolean;
 }
 
 /**
- * Sound for one ball: (throw, capture beam and cry), landing, shakes, the lock click, then the tier's
- * reveal, and for a shiny find the sparkle, the cry again and the fanfare.
+ * Sound for one ball: (throw and capture beam), landing, shakes, the lock click, then the tier's
+ * reveal, and for a shiny find the sparkle and the fanfare. Cries only play when picking (playSelect).
  * Returns a function that cuts it off, for when the player skips the animation.
  */
 export function playCatch({ tier, pokemonId, jackpot, instant }: CatchSound): () => void {
@@ -315,10 +315,7 @@ export function playCatch({ tier, pokemonId, jackpot, instant }: CatchSound): ()
   if (!c) return () => {};
   const bus = createBus(c);
   const reveal = instant ? 0 : revealAt(tier);
-  if (pokemonId !== undefined && !instant) {
-    throwAndCapture(bus);
-    bus.cry(pokemonId, 0.02, 0.5);
-  }
+  if (pokemonId !== undefined && !instant) throwAndCapture(bus);
   if (!instant) {
     landTink(bus, WOBBLE_START - 0.06);
     for (let i = 0; i < wobbleCount(tier); i++) shakeDok(bus, WOBBLE_START + i * WOBBLE_GAP + WOBBLE_GAP / 2);
@@ -328,7 +325,6 @@ export function playCatch({ tier, pokemonId, jackpot, instant }: CatchSound): ()
   if (jackpot) {
     const at = reveal + JACKPOT_DELAY;
     shinySparkle(bus, at);
-    if (pokemonId !== undefined) bus.cry(pokemonId, at + 0.15, 0.6);
     jackpotFanfare(bus, at + 0.55);
   }
   return bus.stop;

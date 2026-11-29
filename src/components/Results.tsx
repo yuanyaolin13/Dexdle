@@ -9,13 +9,14 @@ interface Props {
   summary: Summary;
   label: string;
   isDaily: boolean;
-  onNewPractice: () => void;
+  onPlayUnlimited: () => void;
+  onNewUnlimited: () => void;
   onRestart: () => void;
-  /** Present in practice: reopen the round without the last pick. */
+  /** Present in unlimited mode: reopen the round without the last pick. */
   onUndo?: () => void;
 }
 
-export function Results({ puzzle, scored, summary, label, isDaily, onNewPractice, onRestart, onUndo }: Props) {
+export function Results({ puzzle, scored, summary, label, isDaily, onPlayUnlimited, onNewUnlimited, onRestart, onUndo }: Props) {
   const [copied, setCopied] = useState(false);
   const { ball, total, diff } = summary;
   const team = STATS.flatMap((stat) => scored.filter((s) => s.stat === stat));
@@ -23,7 +24,7 @@ export function Results({ puzzle, scored, summary, label, isDaily, onNewPractice
   const rankSlug = ball.rank.toLowerCase().replace(/\s+/g, '-');
 
   const shareText = [
-    `Statmon ${label}`,
+    `Dexdle ${label}`,
     `${ball.emoji} ${ball.rank} · ${total}/${puzzle.targetBst} (${formatDiff(diff)})`,
     ...(shinies > 0 ? [`✨ ${shinies} shiny find${shinies === 1 ? '' : 's'}`] : []),
   ].join('\n');
@@ -64,8 +65,8 @@ export function Results({ puzzle, scored, summary, label, isDaily, onNewPractice
           {copied ? 'Copied!' : 'Share result'}
         </button>
         {isDaily ? (
-          <button type="button" className="btn" onClick={onNewPractice}>
-            Play a practice round
+          <button type="button" className="btn" onClick={onPlayUnlimited}>
+            Play unlimited
           </button>
         ) : (
           <>
@@ -77,13 +78,13 @@ export function Results({ puzzle, scored, summary, label, isDaily, onNewPractice
             <button type="button" className="btn" onClick={onRestart}>
               ↺ Replay this puzzle
             </button>
-            <button type="button" className="btn" onClick={onNewPractice}>
+            <button type="button" className="btn" onClick={onNewUnlimited}>
               New puzzle
             </button>
           </>
         )}
       </div>
-      {isDaily && <p className="muted small">A new daily puzzle unlocks at midnight.</p>}
+      {isDaily && <p className="muted small">Unlimited mode is unlocked! A new daily puzzle arrives at midnight.</p>}
 
       <h3>Your team</h3>
       <ul className="team is-yours">
@@ -97,7 +98,9 @@ export function Results({ puzzle, scored, summary, label, isDaily, onNewPractice
       <ul className="team is-mystery">
         {STATS.map((stat) => {
           const t = puzzle.targets[stat];
-          return <TeamCard key={stat} pokemon={t.source} stat={stat} value={t.value} spriteSize={60} />;
+          // Your pick for this stat was this exact Pokémon: show the mystery card as shiny too.
+          const matched = team.some((s) => s.stat === stat && s.jackpot);
+          return <TeamCard key={stat} pokemon={t.source} stat={stat} value={t.value} shiny={matched} spriteSize={60} />;
         })}
       </ul>
     </section>

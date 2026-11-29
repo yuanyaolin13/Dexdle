@@ -28,11 +28,15 @@ interface Props {
   puzzle: Puzzle;
   label: string;
   isDaily: boolean;
-  onNewPractice: () => void;
+  /** Daily results → unlimited mode. */
+  onPlayUnlimited: () => void;
+  /** Unlimited: start a fresh puzzle. */
+  onNewUnlimited: () => void;
+  onBackToDaily: () => void;
 }
 
 /** One playthrough. Remount (via `key`) to start a different puzzle. */
-export function Game({ puzzle, label, isDaily, onNewPractice }: Props) {
+export function Game({ puzzle, label, isDaily, onPlayUnlimited, onNewUnlimited, onBackToDaily }: Props) {
   const [progress, setProgress] = useState<Progress>(() => loadProgress(puzzle));
   // Scenes play one after another (a catch, then the final result if that throw ended the round).
   const [scenes, setScenes] = useState<Moment[]>([]);
@@ -82,7 +86,9 @@ export function Game({ puzzle, label, isDaily, onNewPractice }: Props) {
         ? { pokemon, line: `${pokemon.name}’s ${STAT_LABELS[stat]} is part of the mystery stat line!` }
         : undefined,
     };
-    setScenes(autoLock ? [caught, finalMoment(nextSummary)] : [caught]);
+    // A throw that ends the round skips its "Gotcha!" and goes straight to the result reveal
+    // (carrying a shiny find along, so its celebration still plays).
+    setScenes(autoLock ? [{ ...finalMoment(nextSummary), shiny: caught.shiny }] : [caught]);
   };
 
   const lockIn = () => {
@@ -92,7 +98,7 @@ export function Game({ puzzle, label, isDaily, onNewPractice }: Props) {
     setScenes([finalMoment(summary)]);
   };
 
-  /** Take back the last pick. Always allowed before locking in; after that only in practice. */
+  /** Take back the last pick. Always allowed before locking in; after that only in unlimited mode. */
   const canUndo = picks.length > 0 && (!locked || !isDaily);
   const undo = () => {
     if (!canUndo) return;
@@ -113,7 +119,7 @@ export function Game({ puzzle, label, isDaily, onNewPractice }: Props) {
     return () => window.removeEventListener('keydown', onKey);
   });
 
-  /** Practice only: same puzzle, empty team. */
+  /** Unlimited mode only: same puzzle, empty team. */
   const restart = () => {
     save({ picks: [], locked: false });
     setScenes([]);
@@ -123,13 +129,16 @@ export function Game({ puzzle, label, isDaily, onNewPractice }: Props) {
   const promptCard = (
     <section className="card prompt" style={{ '--prompt': accent, '--prompt-ink': inkOn(accent) } as CSSProperties}>
       <div className="prompt-top">
-        <span className="prompt-badge">{isDaily ? `${label} · Today’s rule` : 'Practice rule'}</span>
+        <span className="prompt-badge">{isDaily ? `${label} · Today’s rule` : 'Unlimited rule'}</span>
         {!isDaily && (
-          <span className="practice-actions">
+          <span className="unlimited-actions">
+            <button type="button" className="btn small-btn" onClick={onBackToDaily}>
+              ← Daily
+            </button>
             <button type="button" className="btn small-btn" onClick={restart} disabled={picks.length === 0}>
               ↺ Restart
             </button>
-            <button type="button" className="btn small-btn" onClick={onNewPractice}>
+            <button type="button" className="btn small-btn" onClick={onNewUnlimited}>
               New puzzle
             </button>
           </span>
@@ -154,7 +163,8 @@ export function Game({ puzzle, label, isDaily, onNewPractice }: Props) {
             summary={summary}
             label={label}
             isDaily={isDaily}
-            onNewPractice={onNewPractice}
+            onPlayUnlimited={onPlayUnlimited}
+            onNewUnlimited={onNewUnlimited}
             onRestart={restart}
             onUndo={canUndo ? undo : undefined}
           />

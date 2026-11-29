@@ -14,8 +14,8 @@ export interface Progress {
   locked: boolean;
 }
 
-const gameKey = (seed: string) => `statmon:game:${seed}`;
-const PRACTICE_SEED_KEY = 'statmon:practice-seed';
+const gameKey = (seed: string) => `dexdle:game:${seed}`;
+const UNLIMITED_SEED_KEY = 'dexdle:unlimited-seed';
 
 function read<T>(key: string): T | null {
   try {
@@ -50,15 +50,15 @@ export function saveProgress(puzzle: Puzzle, progress: Progress) {
   write(gameKey(puzzle.seed), { promptId: puzzle.prompt.id, ...progress } satisfies SavedGame);
 }
 
-export function loadPracticeSeed(): string | null {
-  return read<string>(PRACTICE_SEED_KEY);
+export function loadUnlimitedSeed(): string | null {
+  return read<string>(UNLIMITED_SEED_KEY);
 }
 
-export function savePracticeSeed(seed: string) {
-  write(PRACTICE_SEED_KEY, seed);
+export function saveUnlimitedSeed(seed: string) {
+  write(UNLIMITED_SEED_KEY, seed);
 }
 
-const HELP_SEEN_KEY = 'statmon:help-seen';
+const HELP_SEEN_KEY = 'dexdle:help-seen';
 
 export function hasSeenHelp(): boolean {
   return read<boolean>(HELP_SEEN_KEY) === true;

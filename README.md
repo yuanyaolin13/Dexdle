@@ -1,4 +1,4 @@
-# Statmon
+# Dexdle
 
 A daily Pokémon stat puzzle. The **target BST** is a mystery stat line: one stat from each of six
 different Pokémon (e.g. Bulbasaur's Attack + Charmander's Defense + …), added up. The game calls out
@@ -13,6 +13,17 @@ of **up to 6 Pokémon** to land as close to the target as possible, while follow
 - Catching the exact Pokémon a mystery stat came from, on that stat's turn, is a ✨ **Shiny find**.
 
 Static site: Vite + React + TypeScript, no backend. Progress is kept in `localStorage`.
+
+## Routes
+
+- `/`: today's daily puzzle. The Dexdle logo always links back here.
+- `/unlimited`: endless random puzzles, unlocked once today's daily is finished (visiting it earlier
+  redirects to `/`). Handled in `src/router.ts` with the History API, no router library.
+
+Hosting: the server must answer unknown paths with `index.html`. `public/_redirects` does this on
+Netlify and Cloudflare Pages; Vite's dev/preview servers already do. On GitHub Pages, copy
+`dist/index.html` to `dist/404.html` after building, and set `base` in `vite.config.ts` if the site
+lives under a subpath.
 
 ## Commands
 

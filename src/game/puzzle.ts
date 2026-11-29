@@ -60,7 +60,7 @@ export function generatePuzzle(seed: string, prompt: Prompt, all: Pokemon[]): Pu
 
 // ---- Daily puzzles ----
 
-export const LAUNCH_DATE = '2026-11-28';
+export const LAUNCH_DATE = '2026-11-29';
 
 /** Local calendar date as YYYY-MM-DD. */
 export function todayKey(now = new Date()): string {
@@ -80,13 +80,13 @@ export function dayNumber(key: string): number {
 
 /** Walks a fixed shuffle of the prompt list, so no prompt repeats until every one has been used. */
 export function dailyPrompt(key: string, prompts: Prompt[]): Prompt {
-  const rotation = shuffle(prompts, createRng('statmon-daily-rotation'));
+  const rotation = shuffle(prompts, createRng('dexdle-daily-rotation-2026-11-29'));
   const n = rotation.length;
   return rotation[(((dayNumber(key) - 1) % n) + n) % n];
 }
 
-export function practicePrompt(seed: string, prompts: Prompt[]): Prompt {
-  return prompts[Math.floor(createRng(`practice:${seed}`)() * prompts.length)];
+export function unlimitedPrompt(seed: string, prompts: Prompt[]): Prompt {
+  return prompts[Math.floor(createRng(`unlimited:${seed}`)() * prompts.length)];
 }
 
 // ---- Turns ----

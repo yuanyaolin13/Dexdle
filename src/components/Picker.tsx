@@ -1,12 +1,14 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type UIEvent } from 'react';
 import { playBounce, playCursor, playSelect, preloadCry, primeAudio } from '../fx/sound.ts';
 import { normalize } from '../game/filters.ts';
 import { throwProblem, type Puzzle } from '../game/puzzle.ts';
 import { STATS, STAT_LABELS, STAT_SHORT, type Pokemon, type StatKey } from '../game/types.ts';
 import { Ball, Sprite, TypeBadge, cls, dexNo, formatDiff } from './bits.tsx';
 
-/** How many Pokémon the dropdown lists at once. */
-const PAGE_SIZE = 5;
+/** The dropdown is one scrolling list; rows are rendered in batches as you scroll (lazy loading). */
+const BATCH = 20;
+/** Start rendering the next batch when the scroll position is this close to the bottom (px). */
+const LOAD_AHEAD = 120;
 /** Stat bars fill against this value, like a summary screen. */
 const BAR_MAX = 180;
 
@@ -31,7 +33,7 @@ interface Props {
 export function Picker({ puzzle, all, team, stat, total, lastLine, onThrow }: Props) {
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
-  const [page, setPage] = useState(0);
+  const [limit, setLimit] = useState(BATCH);
   const [cursorId, setCursorId] = useState<number | null>(null);
   const [selected, setSelected] = useState<Pokemon | null>(null);
   // `attempt` increments on each failed throw so the shake animation replays.
@@ -51,9 +53,7 @@ export function Picker({ puzzle, all, team, stat, total, lastLine, onThrow }: Pr
     return [...starts, ...contains].map((e) => e.p);
   }, [index, q]);
 
-  const pageCount = Math.max(1, Math.ceil(matches.length / PAGE_SIZE));
-  const first = page * PAGE_SIZE;
-  const shown = matches.slice(first, first + PAGE_SIZE);
+  const shown = matches.slice(0, limit);
   const cursor = matches.find((p) => p.id === cursorId) ?? null;
   const teamSpecies = new Set(team.map((t) => t.speciesId));
   const showDropdown = open && !!q;
@@ -66,7 +66,7 @@ export function Picker({ puzzle, all, team, stat, total, lastLine, onThrow }: Pr
   const search = (text: string) => {
     setQuery(text);
     setOpen(true);
-    setPage(0);
+    setLimit(BATCH);
     setCursorId(null);
     setFailure(null);
   };
@@ -80,20 +80,26 @@ export function Picker({ puzzle, all, team, stat, total, lastLine, onThrow }: Pr
     setFailure(null);
   };
 
-  const goToPage = (n: number) => {
-    setPage(Math.min(Math.max(n, 0), pageCount - 1));
-    setCursorId(null);
-  };
-
-  // ↑ ↓ walk through all matches; the dropdown page follows the cursor.
+  // ↑ ↓ walk through all matches, rendering more rows ahead of the cursor as needed.
   const move = (delta: number) => {
     if (!matches.length) return;
     setOpen(true);
-    const next = cursor ? Math.min(Math.max(matches.indexOf(cursor) + delta, 0), matches.length - 1) : first;
+    const next = cursor ? Math.min(Math.max(matches.indexOf(cursor) + delta, 0), matches.length - 1) : 0;
     if (matches[next].id !== cursorId) playCursor();
     preloadCry(matches[next].id);
     setCursorId(matches[next].id);
-    setPage(Math.floor(next / PAGE_SIZE));
+    if (next >= limit - 2) setLimit(next + BATCH);
+    // Keep the cursor row visible (keyboard only, so hovering never makes the list jump).
+    const id = matches[next].id;
+    requestAnimationFrame(() => document.getElementById(`pick-${id}`)?.scrollIntoView({ block: 'nearest' }));
+  };
+
+  // Lazy loading: render the next batch when scrolled near the bottom.
+  const onListScroll = (e: UIEvent<HTMLUListElement>) => {
+    const el = e.currentTarget;
+    if (limit < matches.length && el.scrollTop + el.clientHeight >= el.scrollHeight - LOAD_AHEAD) {
+      setLimit((l) => l + BATCH);
+    }
   };
 
   const attemptThrow = (p: Pokemon) => {
@@ -108,8 +114,8 @@ export function Picker({ puzzle, all, team, stat, total, lastLine, onThrow }: Pr
     const keys: Record<string, () => void> = {
       ArrowDown: () => move(1),
       ArrowUp: () => move(-1),
-      PageDown: () => showDropdown && goToPage(page + 1),
-      PageUp: () => showDropdown && goToPage(page - 1),
+      PageDown: () => move(5),
+      PageUp: () => move(-5),
       Escape: () => (showDropdown ? setOpen(false) : setSelected(null)),
       Enter: () => {
         const pick = cursor ?? shown[0];
@@ -161,10 +167,11 @@ export function Picker({ puzzle, all, team, stat, total, lastLine, onThrow }: Pr
             {shown.length === 0 ? (
               <p className="dropdown-empty">No Pokémon match “{query}”.</p>
             ) : (
-              <ul className="results" role="listbox" aria-label="Matching Pokémon">
+              <ul className="results" role="listbox" aria-label="Matching Pokémon" onScroll={onListScroll}>
                 {shown.map((p) => (
                   <li key={p.id}>
                     <button
+                      id={`pick-${p.id}`}
                       type="button"
                       role="option"
                       aria-selected={cursor?.id === p.id}
@@ -188,23 +195,10 @@ export function Picker({ puzzle, all, team, stat, total, lastLine, onThrow }: Pr
                 ))}
               </ul>
             )}
-            {matches.length > PAGE_SIZE && (
-              <div className="pager">
-                <button type="button" className="btn small-btn" disabled={page === 0} onClick={() => goToPage(page - 1)}>
-                  ‹
-                </button>
-                <span className="small">
-                  {first + 1}–{first + shown.length} of {matches.length}
-                </span>
-                <button
-                  type="button"
-                  className="btn small-btn"
-                  disabled={page >= pageCount - 1}
-                  onClick={() => goToPage(page + 1)}
-                >
-                  ›
-                </button>
-              </div>
+            {matches.length > 0 && (
+              <p className="dropdown-count small">
+                {matches.length} Pokémon{matches.length > shown.length ? ' · scroll for more' : ''}
+              </p>
             )}
           </div>
         )}
