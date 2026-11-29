@@ -1429,13 +1429,17 @@ p {
   overflow-y: auto;
   display: grid;
   gap: 20px;
-  /* Roomy, so the text never touches the edges */
-  padding: 34px 40px;
+}
+
+/* Roomy left/right padding so the text never touches the edges. ".card.modal" (not just ".modal")
+   so the generic phone rule ".card { padding: 12px }" further down can't override it. */
+.card.modal {
+  padding: 36px 48px;
 }
 
 @media (max-width: 600px) {
-  .modal {
-    padding: 24px 22px;
+  .card.modal {
+    padding: 24px;
   }
 }
 
@@ -1459,6 +1463,12 @@ p {
 
   .modal > .dialog {
     margin-right: 0;
+    /* More room between the greeting text and the box's double border */
+    padding: 18px 32px 18px 20px;
+  }
+
+  .modal > .dialog h2 {
+    line-height: 1.35;
   }
 }
 
@@ -1835,10 +1845,6 @@ p {
     gap: 6px;
   }
 
-  .dex-light {
-    display: none;
-  }
-
   .dex-lens {
     width: 34px;
     height: 34px;
@@ -1975,7 +1981,16 @@ p {
     width: 30px;
     height: 30px;
     border-width: 3px;
-    margin-right: 0;
+    margin-right: 5px; /* keep the gap before the three small lights */
+  }
+
+  .dex-lights {
+    gap: 4px;
+  }
+
+  .dex-light {
+    width: 11px;
+    height: 11px;
   }
 
   .logo {
