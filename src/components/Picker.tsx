@@ -30,6 +30,10 @@ interface Props {
   onTimeUp: () => void;
   /** Hold the turn timer (catch scenes, How to play). */
   paused?: boolean;
+  /** The game hasn't started: the clock waits until the player first searches. */
+  waitingToStart?: boolean;
+  /** Called on the first search keystroke while waiting to start. */
+  onStart?: () => void;
   /** Shown at the bottom of the card (desktop puts the lock-in row here). */
   footer?: ReactNode;
 }
@@ -39,7 +43,7 @@ interface Props {
  * its stats in the panel below → throw. The panel has a fixed size, so the column never changes height.
  * Keyboard: type, ↑ ↓ to move, Enter to select, Enter again to throw, Esc to close / deselect.
  */
-export function Picker({ puzzle, all, team, stat, total, turnsLeft, onThrow, onTimeUp, paused = false, footer }: Props) {
+export function Picker({ puzzle, all, team, stat, total, turnsLeft, onThrow, onTimeUp, paused = false, waitingToStart = false, onStart, footer }: Props) {
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   const [limit, setLimit] = useState(BATCH);
@@ -73,6 +77,7 @@ export function Picker({ puzzle, all, team, stat, total, turnsLeft, onThrow, onT
   }, []);
 
   const search = (text: string) => {
+    if (waitingToStart && text.trim()) onStart?.(); // the first search starts the clock
     setQuery(text);
     setOpen(true);
     setLimit(BATCH);
@@ -116,7 +121,7 @@ export function Picker({ puzzle, all, team, stat, total, turnsLeft, onThrow, onT
   const timeUpHandled = useRef(false);
 
   useEffect(() => {
-    if (paused) return;
+    if (paused || waitingToStart) return;
     let lastTick = performance.now();
     const id = setInterval(() => {
       const now = performance.now();
@@ -125,7 +130,7 @@ export function Picker({ puzzle, all, team, stat, total, turnsLeft, onThrow, onT
       setMsLeft((ms) => Math.max(0, ms - elapsed));
     }, 100);
     return () => clearInterval(id);
-  }, [paused]);
+  }, [paused, waitingToStart]);
 
   // Time's up: throw the selected Pokémon if it would count; otherwise the stat is missed.
   useEffect(() => {
@@ -297,7 +302,9 @@ export function Picker({ puzzle, all, team, stat, total, turnsLeft, onThrow, onT
             </p>
           </div>
         ) : (
-          <p className="small muted">↑ ↓ to move · Enter to select · Enter again to throw</p>
+          <p className="small muted">
+            {waitingToStart ? 'The clock starts when you search · ' : ''}↑ ↓ to move · Enter to select · Enter again to throw
+          </p>
         )}
       </div>
       {footer}

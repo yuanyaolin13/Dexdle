@@ -52,6 +52,9 @@ export function Game({ puzzle, label, isDaily, onPlayUnlimited, onNewUnlimited, 
   }, []);
 
   const { picks, locked } = progress;
+  // The turn clock waits for the player's first search; once they've started (or picked), it runs.
+  const [hasSearched, setHasSearched] = useState(false);
+  const started = hasSearched || picks.length > 0;
   // Missed stats (the turn timer ran out) are picks with no Pokémon: they add nothing.
   const caughtPicks = picks.filter((pick): pick is Pick & { pokemonId: number } => pick.pokemonId !== null);
   const team = caughtPicks.map((pick) => POKEMON_BY_ID.get(pick.pokemonId)!);
@@ -125,6 +128,7 @@ export function Game({ puzzle, label, isDaily, onPlayUnlimited, onNewUnlimited, 
   /** Unlimited mode only: same puzzle, empty team. */
   const restart = () => {
     save({ picks: [], locked: false });
+    setHasSearched(false); // the clock waits for the first search again
     setScenes([]);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -221,6 +225,8 @@ export function Game({ puzzle, label, isDaily, onPlayUnlimited, onNewUnlimited, 
               onThrow={choose}
               onTimeUp={missTurn}
               paused={paused || scenes.length > 0}
+              waitingToStart={!started}
+              onStart={() => setHasSearched(true)}
               footer={isDesktop && <LockRow picked={picks.length} lockProblem={lockProblem(puzzle, team)} onLock={lockIn} />}
             />
           </div>
