@@ -1,15 +1,15 @@
-import { useCallback, useEffect, useState, type CSSProperties } from 'react';
+import { useCallback, useState, type CSSProperties } from 'react';
 import { primeAudio } from '../fx/sound.ts';
 import { POKEMON, POKEMON_BY_ID } from '../game/data.ts';
-import { lockProblem, scorePick, summarize, type Puzzle, type Summary } from '../game/puzzle.ts';
+import { lockProblem, scorePick, summarize, type Pick, type Puzzle, type Summary } from '../game/puzzle.ts';
 import type { BallId } from '../game/scoring.ts';
 import { loadProgress, saveProgress, type Progress } from '../game/storage.ts';
 import { STATS, STAT_LABELS, type Pokemon } from '../game/types.ts';
-import { Board } from './Board.tsx';
+import { Board, LockRow } from './Board.tsx';
 import { CatchScene, type Moment } from './CatchScene.tsx';
-import { Picker } from './Picker.tsx';
+import { CallOut, Picker } from './Picker.tsx';
 import { Results } from './Results.tsx';
-import { InfoTip, inkOn, promptAccent } from './bits.tsx';
+import { InfoTip, inkOn, promptAccent, useMediaQuery } from './bits.tsx';
 
 const FINAL_TITLES: Record<BallId, string> = {
   master: 'Perfect match!',
@@ -33,13 +33,16 @@ interface Props {
   /** Unlimited: start a fresh puzzle. */
   onNewUnlimited: () => void;
   onBackToDaily: () => void;
+  /** Pause the turn timer (e.g. while How to play is open). */
+  paused?: boolean;
   /** Shown in the rule badge on holidays, e.g. "🎄 Christmas special". */
   special?: string;
 }
 
 /** One playthrough. Remount (via `key`) to start a different puzzle. */
-export function Game({ puzzle, label, isDaily, onPlayUnlimited, onNewUnlimited, onBackToDaily, special }: Props) {
+export function Game({ puzzle, label, isDaily, onPlayUnlimited, onNewUnlimited, onBackToDaily, special, paused = false }: Props) {
   const [progress, setProgress] = useState<Progress>(() => loadProgress(puzzle));
+  const isDesktop = useMediaQuery('(min-width: 900px)');
   // Scenes play one after another (a catch, then the final result if that throw ended the round).
   const [scenes, setScenes] = useState<Moment[]>([]);
   const [scenesShown, setScenesShown] = useState(0);
@@ -49,13 +52,22 @@ export function Game({ puzzle, label, isDaily, onPlayUnlimited, onNewUnlimited, 
   }, []);
 
   const { picks, locked } = progress;
-  const team = picks.map((pick) => POKEMON_BY_ID.get(pick.pokemonId)!);
-  const scored = picks.map((pick, i) => scorePick(puzzle, team[i], pick.stat));
+  // Missed stats (the turn timer ran out) are picks with no Pokémon: they add nothing.
+  const caughtPicks = picks.filter((pick): pick is Pick & { pokemonId: number } => pick.pokemonId !== null);
+  const team = caughtPicks.map((pick) => POKEMON_BY_ID.get(pick.pokemonId)!);
+  const scored = caughtPicks.map((pick, i) => scorePick(puzzle, team[i], pick.stat));
+  const missed = picks.filter((pick) => pick.pokemonId === null).map((pick) => pick.stat);
   const summary = summarize(puzzle, scored);
   const current = picks.length < STATS.length ? puzzle.order[picks.length] : null;
   const accent = promptAccent(puzzle.prompt);
   const speciesCount = new Set(puzzle.pool.map((p) => p.speciesId)).size;
+  const lastPick = picks.at(-1);
   const last = scored.at(-1);
+  const lastLine = !lastPick
+    ? undefined
+    : lastPick.pokemonId === null
+      ? `Time’s up! Nothing added for ${STAT_LABELS[lastPick.stat]}.`
+      : last && `Gotcha! ${last.pokemon.name} added ${last.value} ${STAT_LABELS[last.stat]}.`;
 
   const save = (next: Progress) => {
     setProgress(next);
@@ -76,7 +88,7 @@ export function Game({ puzzle, label, isDaily, onPlayUnlimited, onNewUnlimited, 
     const nextSummary = summarize(puzzle, [...scored, pick]);
     // The round ends by itself once all six stats are used, or on an exact hit (any more would overshoot).
     const autoLock =
-      (nextPicks.length === STATS.length || nextSummary.diff === 0) && !lockProblem(puzzle, [...team, pokemon]);
+      nextPicks.length === STATS.length || (nextSummary.diff === 0 && !lockProblem(puzzle, [...team, pokemon]));
     save({ picks: nextPicks, locked: autoLock });
 
     const caught: Moment = {
@@ -93,33 +105,22 @@ export function Game({ puzzle, label, isDaily, onPlayUnlimited, onNewUnlimited, 
     setScenes(autoLock ? [{ ...finalMoment(nextSummary), shiny: caught.shiny }] : [caught]);
   };
 
+  /** The turn timer ran out with nothing thrown: the stat is missed and the next one is called. */
+  const missTurn = () => {
+    if (!current) return;
+    const nextPicks = [...picks, { stat: current, pokemonId: null }];
+    const lastTurn = nextPicks.length === STATS.length;
+    save({ picks: nextPicks, locked: lastTurn });
+    const timesUp: Moment = { ball: 'miss', title: 'Time’s up!', line: `No Pokémon added for ${STAT_LABELS[current]}.` };
+    setScenes(lastTurn ? [timesUp, finalMoment(summary)] : [timesUp]);
+  };
+
   const lockIn = () => {
     if (lockProblem(puzzle, team)) return;
     primeAudio();
     save({ picks, locked: true });
     setScenes([finalMoment(summary)]);
   };
-
-  /** Take back the last pick. Always allowed before locking in; after that only in unlimited mode. */
-  const canUndo = picks.length > 0 && (!locked || !isDaily);
-  const undo = () => {
-    if (!canUndo) return;
-    save({ picks: picks.slice(0, -1), locked: false });
-    setScenes([]);
-  };
-
-  // ⌘Z / Ctrl+Z, unless it's meant for text the player is typing.
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (!(e.metaKey || e.ctrlKey) || e.shiftKey || e.key.toLowerCase() !== 'z') return;
-      const el = document.activeElement;
-      if (el instanceof HTMLInputElement && el.value) return;
-      e.preventDefault();
-      undo();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  });
 
   /** Unlimited mode only: same puzzle, empty team. */
   const restart = () => {
@@ -158,7 +159,24 @@ export function Game({ puzzle, label, isDaily, onPlayUnlimited, onNewUnlimited, 
     <>
       {locked ? (
         <div className="play is-done">
-          <div className="play-side">{promptCard}</div>
+          {/* Desktop: the day's rule and the mystery team on the left half; your trainer card and team
+              on the right. Phones: the rule card, then everything else in one card. */}
+          <div className="play-side">
+            {promptCard}
+            {isDesktop && (
+              <Results
+                puzzle={puzzle}
+                scored={scored}
+                summary={summary}
+                label={label}
+                isDaily={isDaily}
+                onPlayUnlimited={onPlayUnlimited}
+                onNewUnlimited={onNewUnlimited}
+                onRestart={restart}
+                part="mystery"
+              />
+            )}
+          </div>
           <div className="play-main">
             <Results
               puzzle={puzzle}
@@ -169,7 +187,7 @@ export function Game({ puzzle, label, isDaily, onPlayUnlimited, onNewUnlimited, 
               onPlayUnlimited={onPlayUnlimited}
               onNewUnlimited={onNewUnlimited}
               onRestart={restart}
-              onUndo={canUndo ? undo : undefined}
+              part={isDesktop ? 'player' : 'all'}
             />
           </div>
         </div>
@@ -185,7 +203,10 @@ export function Game({ puzzle, label, isDaily, onPlayUnlimited, onNewUnlimited, 
               current={current}
               lockProblem={lockProblem(puzzle, team)}
               onLock={lockIn}
-              onUndo={canUndo ? undo : undefined}
+              missed={missed}
+              hideLock={isDesktop}
+              fullStatNames={isDesktop}
+              header={current && <CallOut key={picks.length} stat={current} lastLine={lastLine} />}
             />
           </div>
           <div className="play-main">
@@ -196,8 +217,11 @@ export function Game({ puzzle, label, isDaily, onPlayUnlimited, onNewUnlimited, 
               team={team}
               stat={current!}
               total={summary.total}
-              lastLine={last && `Gotcha! ${last.pokemon.name} added ${last.value} ${STAT_LABELS[last.stat]}.`}
+              turnsLeft={STATS.length - picks.length}
               onThrow={choose}
+              onTimeUp={missTurn}
+              paused={paused || scenes.length > 0}
+              footer={isDesktop && <LockRow picked={picks.length} lockProblem={lockProblem(puzzle, team)} onLock={lockIn} />}
             />
           </div>
         </div>

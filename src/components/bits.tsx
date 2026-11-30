@@ -1,6 +1,23 @@
 import type { BallId } from '../game/scoring.ts';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import greatBall from '../assets/balls/great-ball.png';
+import masterBall from '../assets/balls/master-ball.png';
+import pokeBall from '../assets/balls/poke-ball.png';
+import ultraBall from '../assets/balls/ultra-ball.png';
 import { STAT_LABELS, STAT_SHORT, type Pokemon, type Prompt, type StatKey } from '../game/types.ts';
+
+/** Whether a CSS media query currently matches (updates live as the window resizes). */
+export function useMediaQuery(query: string): boolean {
+  const [matches, setMatches] = useState(() => window.matchMedia(query).matches);
+  useEffect(() => {
+    const media = window.matchMedia(query);
+    const onChange = () => setMatches(media.matches);
+    onChange();
+    media.addEventListener('change', onChange);
+    return () => media.removeEventListener('change', onChange);
+  }, [query]);
+  return matches;
+}
 
 export const cls = (...names: (string | false | null | undefined)[]) => names.filter(Boolean).join(' ');
 
@@ -143,14 +160,16 @@ interface BallProps {
   animate?: boolean;
 }
 
-const ITEM_SPRITES = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items';
-/** The games' item sprites. "Broke free" has none, so it reuses the Poké Ball, grayed and tipped over. */
+/**
+ * The games' item sprites, bundled with the app (src/assets/balls, from PokeAPI) since they're on
+ * screen constantly. "Broke free" has none, so it reuses the Poké Ball, grayed and tipped over.
+ */
 const BALL_SPRITE: Record<BallId, string> = {
-  master: 'master-ball',
-  ultra: 'ultra-ball',
-  great: 'great-ball',
-  poke: 'poke-ball',
-  miss: 'poke-ball',
+  master: masterBall,
+  ultra: ultraBall,
+  great: greatBall,
+  poke: pokeBall,
+  miss: pokeBall,
 };
 
 /** A ball, using the real in-game sprite (falls back to a drawn one if the sprite can't load). */
@@ -163,7 +182,7 @@ export function Ball({ id, size = 24, title, animate = false }: BallProps) {
       {/* Each 30px sprite is an 18px ball centered in transparent padding, so scale by 30/18 to make
           the visible ball `size` wide; CSS pins it to the exact center of the box. */}
       <img
-        src={`${ITEM_SPRITES}/${BALL_SPRITE[id]}.png`}
+        src={BALL_SPRITE[id]}
         alt=""
         width={Math.round((size * 30) / 18)}
         height={Math.round((size * 30) / 18)}

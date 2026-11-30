@@ -14,10 +14,10 @@ export interface Ball {
 }
 
 export const BALLS: Ball[] = [
-  { id: 'master', name: 'Master Ball', maxDiff: 0, emoji: '🟣', rank: 'Champion', blurb: 'A perfect total. The League bows to you.' },
-  { id: 'ultra', name: 'Ultra Ball', maxDiff: 5, emoji: '🟡', rank: 'Elite Four', blurb: 'Nearly perfect. Only the Champion stands above you.' },
-  { id: 'great', name: 'Great Ball', maxDiff: 12, emoji: '🔵', rank: 'Ace Trainer', blurb: 'Sharp picks. You know your stat lines.' },
-  { id: 'poke', name: 'Poké Ball', maxDiff: 25, emoji: '🔴', rank: 'Grunt', blurb: 'In the neighborhood, but the target got away.' },
+  { id: 'master', name: 'Master Ball', maxDiff: 0, emoji: '👑', rank: 'Champion', blurb: 'A perfect total. The League bows to you.' },
+  { id: 'ultra', name: 'Ultra Ball', maxDiff: 10, emoji: '🟡', rank: 'Elite Four', blurb: 'Nearly perfect. Only the Champion stands above you.' },
+  { id: 'great', name: 'Great Ball', maxDiff: 25, emoji: '🔵', rank: 'Ace Trainer', blurb: 'Sharp picks. You know your stat lines.' },
+  { id: 'poke', name: 'Poké Ball', maxDiff: 50, emoji: '🔴', rank: 'Grunt', blurb: 'In the neighborhood, but the target got away.' },
   { id: 'miss', name: 'It broke free!', maxDiff: Infinity, emoji: '⚫', rank: 'Bug Catcher', blurb: 'Everyone starts somewhere. Try again tomorrow!' },
 ];
 

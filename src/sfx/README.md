@@ -12,9 +12,9 @@ can swap them one at a time. Files are picked up automatically by `npm run dev` 
 | `lock` | the ball locks shut |
 | `gotcha` | a throw that counted |
 | `result-master` | final result: exact (Champion) |
-| `result-ultra` | final result: within 5 (Elite Four) |
-| `result-great` | final result: within 12 (Ace Trainer) |
-| `result-poke` | final result: within 25 (Grunt) |
+| `result-ultra` | final result: within 10 (Elite Four) |
+| `result-great` | final result: within 25 (Ace Trainer) |
+| `result-poke` | final result: within 50 (Grunt) |
 | `result-miss` | final result: further off (Bug Catcher) |
 | `shiny` | the shiny find celebration |
 | `bounce` | a throw that didn't fit the rule |

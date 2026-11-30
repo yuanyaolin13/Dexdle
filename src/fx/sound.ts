@@ -133,9 +133,9 @@ export const SLOTS = [
   'lock', // ball locks shut
   'gotcha', // a throw that counted
   'result-master', // final result: exact
-  'result-ultra', // final result: within 5
-  'result-great', // final result: within 12
-  'result-poke', // final result: within 25
+  'result-ultra', // final result: within 10
+  'result-great', // final result: within 25
+  'result-poke', // final result: within 50
   'result-miss', // final result: further off ("It broke free!")
   'shiny', // shiny find celebration
   'bounce', // a throw that didn't fit the rule

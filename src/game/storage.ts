@@ -45,7 +45,7 @@ export function loadProgress(puzzle: Puzzle): Progress {
     picks.length <= 6 &&
     // Each pick was checked against the rule when it was thrown; here it only has to be a real Pokémon,
     // so tightening a rule later doesn't wipe out results players already have.
-    picks.every((p, i) => p.stat === puzzle.order[i] && POKEMON_BY_ID.has(p.pokemonId));
+    picks.every((p, i) => p.stat === puzzle.order[i] && (p.pokemonId === null || POKEMON_BY_ID.has(p.pokemonId)));
   return valid ? { picks, locked: !!saved.locked && picks.length > 0 } : empty;
 }
 

@@ -220,7 +220,8 @@ export function nextUnlimitedPrompt(
 /** One Pokémon on the player's team and the stat they chose for it. */
 export interface Pick {
   stat: StatKey;
-  pokemonId: number;
+  /** null = the turn timer ran out and the stat was missed (adds nothing). */
+  pokemonId: number | null;
 }
 
 export interface ScoredPick {
@@ -255,7 +256,12 @@ const missingRequired = (puzzle: Puzzle, team: Pokemon[]) =>
  * Why throwing this Pokémon fails right now, or null if the throw counts.
  * Players can select any Pokémon; eligibility is only revealed when they throw.
  */
-export function throwProblem(p: Pokemon, puzzle: Puzzle, team: Pokemon[]): string | null {
+export function throwProblem(
+  p: Pokemon,
+  puzzle: Puzzle,
+  team: Pokemon[],
+  turnsLeft = STATS.length - team.length,
+): string | null {
   const teammate = team.find((t) => t.speciesId === p.speciesId);
   if (teammate) {
     return teammate.id === p.id
@@ -263,9 +269,8 @@ export function throwProblem(p: Pokemon, puzzle: Puzzle, team: Pokemon[]): strin
       : `${p.name} is already on your team as ${teammate.name}.`;
   }
   if (!puzzle.poolIds.has(p.id)) return `${p.name} doesn’t fit the rule: ${puzzle.prompt.title}.`;
-  const slotsLeft = STATS.length - team.length;
   const missing = missingRequired(puzzle, team);
-  if (missing.length >= slotsLeft && !missing.some((r) => r.speciesId === p.speciesId)) {
+  if (missing.length >= turnsLeft && !missing.some((r) => r.speciesId === p.speciesId)) {
     return `Your team still needs ${missing.map((m) => m.name).join(' and ')}, so save this slot.`;
   }
   return null;

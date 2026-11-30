@@ -1,5 +1,6 @@
+import type { ReactNode } from 'react';
 import type { Puzzle, ScoredPick, Summary } from '../game/puzzle.ts';
-import { STATS, type StatKey } from '../game/types.ts';
+import { STATS, STAT_FULL, type StatKey } from '../game/types.ts';
 import { Sprite, StatPill, cls } from './bits.tsx';
 
 interface Props {
@@ -11,12 +12,18 @@ interface Props {
   /** Why the team can't be locked in yet, or null. */
   lockProblem: string | null;
   onLock: () => void;
-  /** Present when there's a pick to take back. */
-  onUndo?: () => void;
+  /** Leave the lock-in row out (desktop shows it under the picker instead). */
+  hideLock?: boolean;
+  /** Shown at the top of the card (desktop puts the "HP!" call-out here). */
+  header?: ReactNode;
+  /** Spell the stat names out ("Attack" instead of "ATK"); desktop has room. */
+  fullStatNames?: boolean;
+  /** Stats whose turn timer ran out (nothing was added). */
+  missed?: StatKey[];
 }
 
-/** Target vs. running total, the six stat slots, and the undo / lock-in controls. */
-export function Board({ puzzle, scored, summary, current, lockProblem, onLock, onUndo }: Props) {
+/** Target vs. running total, the six stat slots, and the lock-in control. Every pick is final. */
+export function Board({ puzzle, scored, summary, current, lockProblem, onLock, hideLock = false, header, fullStatNames = false, missed = [] }: Props) {
   const byStat = new Map(scored.map((s) => [s.stat, s]));
   const { total, diff } = summary;
   const over = diff > 0;
@@ -25,6 +32,7 @@ export function Board({ puzzle, scored, summary, current, lockProblem, onLock, o
 
   return (
     <section className="card board" aria-label="Your team">
+      {header}
       <div className="score-row">
         <div className="bst-box is-target">
           <span className="eyebrow">Target</span>
@@ -48,32 +56,36 @@ export function Board({ puzzle, scored, summary, current, lockProblem, onLock, o
           return (
             <li
               key={stat}
-              className={cls('slot', `stat-${stat}`, s && 'is-filled', s?.jackpot && 'is-shiny', stat === current && 'is-current')}
+              className={cls('slot', `stat-${stat}`, s && 'is-filled', s?.jackpot && 'is-shiny', stat === current && 'is-current', missed.includes(stat) && 'is-missed')}
               title={s ? `${s.pokemon.name}${s.jackpot ? ' ✨ shiny find' : ''}` : undefined}
             >
-              <StatPill stat={stat} />
+              {fullStatNames ? <span className={cls('stat-pill', `stat-${stat}`)}>{STAT_FULL[stat]}</span> : <StatPill stat={stat} />}
               {s ? (
                 <>
                   <Sprite pokemon={s.pokemon} size={36} shiny={s.jackpot} />
                   <strong className="slot-value">{s.value}</strong>
                 </>
               ) : (
-                <span className="slot-empty">{stat === current ? 'now!' : '…'}</span>
+                <span className="slot-empty">{missed.includes(stat) ? 'missed' : '…'}</span>
               )}
             </li>
           );
         })}
       </ol>
 
-      <div className="lock-row">
-        <span className="small muted">{lockProblem && scored.length > 0 ? lockProblem : 'Lock in whenever you’re happy.'}</span>
-        <button type="button" className="btn small-btn" disabled={!onUndo} onClick={onUndo} title="Undo last pick (⌘Z / Ctrl+Z)">
-          ↶ Undo
-        </button>
-        <button type="button" className="btn primary small-btn" disabled={!!lockProblem} onClick={onLock}>
-          Lock in
-        </button>
-      </div>
+      {!hideLock && <LockRow picked={scored.length} lockProblem={lockProblem} onLock={onLock} />}
     </section>
+  );
+}
+
+/** "Lock in whenever you're happy" and the Lock in button. Every pick is final, so this ends the round. */
+export function LockRow({ picked, lockProblem, onLock }: { picked: number; lockProblem: string | null; onLock: () => void }) {
+  return (
+    <div className="lock-row">
+      <span className="small muted">{lockProblem && picked > 0 ? lockProblem : 'Lock in whenever you’re happy.'}</span>
+      <button type="button" className="btn primary small-btn" disabled={!!lockProblem} onClick={onLock}>
+        Lock in
+      </button>
+    </div>
   );
 }

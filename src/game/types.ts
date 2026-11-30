@@ -5,8 +5,18 @@ export const STAT_LABELS: Record<StatKey, string> = {
   hp: 'HP',
   atk: 'Attack',
   def: 'Defense',
-  spa: 'Sp. Atk',
-  spd: 'Sp. Def',
+  spa: 'Sp. ATK',
+  spd: 'Sp. DEF',
+  spe: 'Speed',
+};
+
+/** Fully spelled-out names, for places with room (the desktop team slots). */
+export const STAT_FULL: Record<StatKey, string> = {
+  hp: 'HP',
+  atk: 'Attack',
+  def: 'Defense',
+  spa: 'Sp. ATK',
+  spd: 'Sp. DEF',
   spe: 'Speed',
 };
 

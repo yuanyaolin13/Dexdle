@@ -26,9 +26,9 @@ How close your team lands to the target decides the ball you earn and your train
 | | Ball | Trainer class |
 | --- | --- | --- |
 | Exact | Master Ball | **Champion** |
-| Within 5 | Ultra Ball | **Elite Four** |
-| Within 12 | Great Ball | **Ace Trainer** |
-| Within 25 | Poké Ball | **Grunt** |
+| Within 10 | Ultra Ball | **Elite Four** |
+| Within 25 | Great Ball | **Ace Trainer** |
+| Within 50 | Poké Ball | **Grunt** |
 | Further off | It broke free! | **Bug Catcher** |
 
 Pick the **exact Pokémon** a mystery stat came from, on that stat's turn, for a ✨ **Shiny find**.
@@ -48,7 +48,7 @@ Dexdle Daily #1
 - **Game-feel:** a Poké Ball catch scene for every throw, tiered reveals, and a full shiny celebration.
 - **Chiptune sound:** Gen 3–5 style effects, synthesized in the browser.
 - **Retro Pokédex look:** pixel type, game-style text boxes, and film grain.
-- **Undo** any pick before you lock in, and your progress survives a refresh.
+- **Every pick is final** (no undo), and your progress survives a refresh.
 - **Works everywhere:** desktop and mobile, with full keyboard controls.
 
 ---

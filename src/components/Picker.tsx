@@ -1,9 +1,12 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type UIEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type UIEvent } from 'react';
 import { playBounce, playCursor, playSelect, preloadCry, primeAudio } from '../fx/sound.ts';
 import { normalize } from '../game/filters.ts';
 import { throwProblem, type Puzzle } from '../game/puzzle.ts';
 import { STATS, STAT_LABELS, STAT_SHORT, type Pokemon, type StatKey } from '../game/types.ts';
 import { Ball, Sprite, TypeBadge, cls, dexNo, formatDiff } from './bits.tsx';
+
+/** Seconds to pick a Pokémon for each called-out stat. */
+const TURN_SECONDS = 30;
 
 /** The dropdown is one scrolling list; rows are rendered in batches as you scroll (lazy loading). */
 const BATCH = 20;
@@ -20,9 +23,15 @@ interface Props {
   /** The stat the game is calling out right now. */
   stat: StatKey;
   total: number;
-  /** Dialog line about the previous throw. */
-  lastLine?: string;
+  /** Turns still to play (including this one), for the "save a slot for a required Pokémon" rule. */
+  turnsLeft: number;
   onThrow: (pokemon: Pokemon) => void;
+  /** The turn timer ran out with nothing to throw: the stat is missed. */
+  onTimeUp: () => void;
+  /** Hold the turn timer (catch scenes, How to play). */
+  paused?: boolean;
+  /** Shown at the bottom of the card (desktop puts the lock-in row here). */
+  footer?: ReactNode;
 }
 
 /**
@@ -30,7 +39,7 @@ interface Props {
  * its stats in the panel below → throw. The panel has a fixed size, so the column never changes height.
  * Keyboard: type, ↑ ↓ to move, Enter to select, Enter again to throw, Esc to close / deselect.
  */
-export function Picker({ puzzle, all, team, stat, total, lastLine, onThrow }: Props) {
+export function Picker({ puzzle, all, team, stat, total, turnsLeft, onThrow, onTimeUp, paused = false, footer }: Props) {
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   const [limit, setLimit] = useState(BATCH);
@@ -102,9 +111,38 @@ export function Picker({ puzzle, all, team, stat, total, lastLine, onThrow }: Pr
     }
   };
 
+  // ---- Turn timer: TURN_SECONDS per stat. Runs only while not paused. ----
+  const [msLeft, setMsLeft] = useState(TURN_SECONDS * 1000);
+  const timeUpHandled = useRef(false);
+
+  useEffect(() => {
+    if (paused) return;
+    let lastTick = performance.now();
+    const id = setInterval(() => {
+      const now = performance.now();
+      const elapsed = now - lastTick;
+      lastTick = now;
+      setMsLeft((ms) => Math.max(0, ms - elapsed));
+    }, 100);
+    return () => clearInterval(id);
+  }, [paused]);
+
+  // Time's up: throw the selected Pokémon if it would count; otherwise the stat is missed.
+  useEffect(() => {
+    if (msLeft > 0 || timeUpHandled.current) return;
+    timeUpHandled.current = true;
+    if (selected && !throwProblem(selected, puzzle, team, turnsLeft)) onThrow(selected);
+    else onTimeUp();
+  }, [msLeft]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const timeFraction = msLeft / (TURN_SECONDS * 1000);
+  // Like the Gen 4 HP bar: green above half, yellow below half, red in the last fifth.
+  const timeColor = timeFraction > 0.5 ? 'is-green' : timeFraction > 0.2 ? 'is-yellow' : 'is-red';
+  const secondsLeft = Math.ceil(msLeft / 1000);
+
   const attemptThrow = (p: Pokemon) => {
     primeAudio();
-    const problem = throwProblem(p, puzzle, team);
+    const problem = throwProblem(p, puzzle, team, turnsLeft);
     if (!problem) return onThrow(p);
     playBounce();
     setFailure((f) => ({ message: problem, attempt: (f?.attempt ?? 0) + 1 }));
@@ -133,13 +171,6 @@ export function Picker({ puzzle, all, team, stat, total, lastLine, onThrow }: Pr
 
   return (
     <section className="card picker" aria-label={`Pick a Pokémon for its ${label}`}>
-      <div className={cls('call-out', `stat-${stat}`)}>
-        <span className="call-stat">{label}!</span>
-        <span className="call-text">
-          {lastLine && <span className="muted">{lastLine} </span>}
-          Pick a Pokémon for its {label}.
-        </span>
-      </div>
 
       <div className="search-wrap">
         <Ball id="poke" size={22} />
@@ -248,6 +279,16 @@ export function Picker({ puzzle, all, team, stat, total, lastLine, onThrow }: Pr
         )}
       </div>
 
+      <div className={cls('turn-timer', timeColor, secondsLeft <= 5 && 'is-low')} role="timer" aria-label={`${secondsLeft} seconds left`}>
+        <div className="turn-timer-frame">
+          <span className="turn-timer-label">TIME</span>
+          <div className="turn-timer-track">
+            <div className="turn-timer-fill" style={{ width: `${timeFraction * 100}%` }} />
+          </div>
+        </div>
+        <span className="turn-timer-secs">{secondsLeft}s</span>
+      </div>
+
       <div className="message-slot">
         {failure ? (
           <div key={failure.attempt} className="dialog dialog-fail" role="alert">
@@ -259,6 +300,21 @@ export function Picker({ puzzle, all, team, stat, total, lastLine, onThrow }: Pr
           <p className="small muted">↑ ↓ to move · Enter to select · Enter again to throw</p>
         )}
       </div>
+      {footer}
     </section>
+  );
+}
+
+/** The stat being called out ("HP!"), with the line about the last catch. */
+export function CallOut({ stat, lastLine }: { stat: StatKey; lastLine?: string }) {
+  const label = STAT_LABELS[stat];
+  return (
+    <div className={cls('call-out', `stat-${stat}`)}>
+      <span className="call-stat">{label}!</span>
+      <span className="call-text">
+        {lastLine && <span className="muted">{lastLine} </span>}
+        Pick a Pokémon for its {label}.
+      </span>
+    </div>
   );
 }

@@ -52,7 +52,7 @@ export function HowToPlay({ onClose }: { onClose: () => void }) {
                 <strong> bounces off</strong>. No repeats.
               </li>
               <li>
-                <strong>Undo</strong> anytime (⌘Z / Ctrl+Z). <strong>Lock in</strong> when you’re close.
+                Every pick is final. <strong>Lock in</strong> when you’re close.
               </li>
               <li>
                 Pick the exact mystery Pokémon on its stat’s turn for a <strong>Shiny find</strong>.

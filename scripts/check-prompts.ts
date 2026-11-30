@@ -8,6 +8,7 @@ import { STATS, type Filter, type Pokemon, type Prompt } from '../src/game/types
 
 const MIN_SPECIES = 70; // smaller pools make for a dull puzzle
 const WARN_SPECIES = 80;
+const MIN_LETTER_SPECIES = 100; // multi-letter name rules
 const PUZZLES_PER_PROMPT = 200;
 
 const readJson = <T>(path: string): T =>
@@ -79,6 +80,11 @@ for (const prompt of prompts) {
     continue;
   }
   if (species < WARN_SPECIES) warnings.push(`${where}: small pool (${species} species)`);
+  // Rules on two or more starting letters need a bigger pool, so they don't feel like a lookup.
+  const letters = prompt.filter?.startsWith?.length ?? 0;
+  if (letters >= 2 && species < MIN_LETTER_SPECIES) {
+    errors.push(`${where}: ${letters}-letter rule has ${species} species; needs at least ${MIN_LETTER_SPECIES}`);
+  }
 
   // Generate a batch of puzzles and confirm the hidden team is always a valid answer.
   for (let i = 0; i < PUZZLES_PER_PROMPT; i++) {

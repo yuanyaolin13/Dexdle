@@ -1,4 +1,4 @@
-import { useMemo, useState, type MouseEvent } from 'react';
+import { useEffect, useMemo, useState, type MouseEvent } from 'react';
 import { Game } from './components/Game.tsx';
 import { HowToPlay } from './components/HowToPlay.tsx';
 import { SoundIcon } from './components/bits.tsx';
@@ -28,6 +28,39 @@ function initialUnlimited(dailyId: string): UnlimitedState {
 
 const promptById = (id: string): Prompt => PROMPTS.find((p) => p.id === id)!;
 
+const SITE = 'https://dexdle.io';
+
+/** Search-result title and description per page (index.html holds the daily's as the default). */
+const PAGE_META = {
+  daily: {
+    path: '/',
+    title: 'Dexdle — Daily Pokémon Stat Puzzle',
+    description:
+      'A daily Pokémon stat puzzle: build a team whose stats add up to a mystery Base Stat Total. New puzzle every day, plus Unlimited mode.',
+  },
+  unlimited: {
+    path: '/unlimited',
+    title: 'Dexdle Unlimited — Endless Pokémon Stat Puzzles',
+    description:
+      'Endless Pokémon stat puzzles: build a team whose stats add up to a mystery Base Stat Total. Play as many rounds as you like, with no repeats.',
+  },
+} as const;
+
+/** Point the page's title, description, canonical URL and link-preview tags at the current page. */
+function applyPageMeta(page: keyof typeof PAGE_META) {
+  const { path, title, description } = PAGE_META[page];
+  const url = SITE + path;
+  document.title = title;
+  const set = (selector: string, attr: string, value: string) => document.querySelector(selector)?.setAttribute(attr, value);
+  set('meta[name="description"]', 'content', description);
+  set('link[rel="canonical"]', 'href', url);
+  set('meta[property="og:url"]', 'content', url);
+  set('meta[property="og:title"]', 'content', title);
+  set('meta[property="og:description"]', 'content', description);
+  set('meta[name="twitter:title"]', 'content', title);
+  set('meta[name="twitter:description"]', 'content', description);
+}
+
 export default function App() {
   const route = useRoute();
   const [showHelp, setShowHelp] = useState(() => !hasSeenHelp());
@@ -48,6 +81,8 @@ export default function App() {
   const isUnlimited = route === 'unlimited';
   const puzzle = isUnlimited ? unlimited : daily;
   const holiday = holidayOn(today);
+
+  useEffect(() => applyPageMeta(route), [route]);
 
   /** From the daily results: continue the saved unlimited puzzle (or start one). */
   const playUnlimited = () => navigate('unlimited');
@@ -152,6 +187,7 @@ export default function App() {
               onPlayUnlimited={playUnlimited}
               onNewUnlimited={newUnlimited}
               onBackToDaily={() => navigate('daily')}
+            paused={showHelp}
               special={!isUnlimited && holiday ? `${holiday.emoji} ${holiday.name} special` : undefined}
             />
           </main>

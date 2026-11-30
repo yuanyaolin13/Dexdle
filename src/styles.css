@@ -77,12 +77,12 @@ body {
   letter-spacing: 0.03em;
   background-color: var(--paper);
   /* Faint Poké Ball wallpaper */
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='none' stroke='%232b2838' stroke-opacity='.07' stroke-width='3'%3E%3Ccircle cx='30' cy='30' r='17'/%3E%3Cpath d='M13 30h11m12 0h11'/%3E%3Ccircle cx='30' cy='30' r='6'/%3E%3Ccircle cx='90' cy='90' r='17'/%3E%3Cpath d='M73 90h11m12 0h11'/%3E%3Ccircle cx='90' cy='90' r='6'/%3E%3C/g%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' shape-rendering='crispEdges'%3E%3Cpath fill='%232b2838' fill-opacity='0.07' d='M32 22h16v2h-16zM28 24h8v2h-8zM44 24h8v2h-8zM26 26h6v2h-6zM48 26h6v2h-6zM24 28h6v2h-6zM50 28h6v2h-6zM24 30h4v2h-4zM52 30h4v2h-4zM22 32h4v2h-4zM36 32h8v2h-8zM54 32h4v2h-4zM22 34h4v2h-4zM34 34h12v2h-12zM54 34h4v2h-4zM22 36h2v2h-2zM32 36h4v2h-4zM44 36h4v2h-4zM56 36h2v2h-2zM22 38h14v2h-14zM44 38h14v2h-14zM22 40h14v2h-14zM44 40h14v2h-14zM22 42h2v2h-2zM32 42h4v2h-4zM44 42h4v2h-4zM56 42h2v2h-2zM22 44h4v2h-4zM34 44h12v2h-12zM54 44h4v2h-4zM22 46h4v2h-4zM36 46h8v2h-8zM54 46h4v2h-4zM24 48h4v2h-4zM52 48h4v2h-4zM24 50h6v2h-6zM50 50h6v2h-6zM26 52h6v2h-6zM48 52h6v2h-6zM28 54h8v2h-8zM44 54h8v2h-8zM32 56h16v2h-16zM112 102h16v2h-16zM108 104h8v2h-8zM124 104h8v2h-8zM106 106h6v2h-6zM128 106h6v2h-6zM104 108h6v2h-6zM130 108h6v2h-6zM104 110h4v2h-4zM132 110h4v2h-4zM102 112h4v2h-4zM116 112h8v2h-8zM134 112h4v2h-4zM102 114h4v2h-4zM114 114h12v2h-12zM134 114h4v2h-4zM102 116h2v2h-2zM112 116h4v2h-4zM124 116h4v2h-4zM136 116h2v2h-2zM102 118h14v2h-14zM124 118h14v2h-14zM102 120h14v2h-14zM124 120h14v2h-14zM102 122h2v2h-2zM112 122h4v2h-4zM124 122h4v2h-4zM136 122h2v2h-2zM102 124h4v2h-4zM114 124h12v2h-12zM134 124h4v2h-4zM102 126h4v2h-4zM116 126h8v2h-8zM134 126h4v2h-4zM104 128h4v2h-4zM132 128h4v2h-4zM104 130h6v2h-6zM130 130h6v2h-6zM106 132h6v2h-6zM128 132h6v2h-6zM108 134h8v2h-8zM124 134h8v2h-8zM112 136h16v2h-16z'/%3E%3C/svg%3E");
 }
 
 @media (prefers-color-scheme: dark) {
   body {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.05' stroke-width='3'%3E%3Ccircle cx='30' cy='30' r='17'/%3E%3Cpath d='M13 30h11m12 0h11'/%3E%3Ccircle cx='30' cy='30' r='6'/%3E%3Ccircle cx='90' cy='90' r='17'/%3E%3Cpath d='M73 90h11m12 0h11'/%3E%3Ccircle cx='90' cy='90' r='6'/%3E%3C/g%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' shape-rendering='crispEdges'%3E%3Cpath fill='%23ffffff' fill-opacity='0.05' d='M32 22h16v2h-16zM28 24h8v2h-8zM44 24h8v2h-8zM26 26h6v2h-6zM48 26h6v2h-6zM24 28h6v2h-6zM50 28h6v2h-6zM24 30h4v2h-4zM52 30h4v2h-4zM22 32h4v2h-4zM36 32h8v2h-8zM54 32h4v2h-4zM22 34h4v2h-4zM34 34h12v2h-12zM54 34h4v2h-4zM22 36h2v2h-2zM32 36h4v2h-4zM44 36h4v2h-4zM56 36h2v2h-2zM22 38h14v2h-14zM44 38h14v2h-14zM22 40h14v2h-14zM44 40h14v2h-14zM22 42h2v2h-2zM32 42h4v2h-4zM44 42h4v2h-4zM56 42h2v2h-2zM22 44h4v2h-4zM34 44h12v2h-12zM54 44h4v2h-4zM22 46h4v2h-4zM36 46h8v2h-8zM54 46h4v2h-4zM24 48h4v2h-4zM52 48h4v2h-4zM24 50h6v2h-6zM50 50h6v2h-6zM26 52h6v2h-6zM48 52h6v2h-6zM28 54h8v2h-8zM44 54h8v2h-8zM32 56h16v2h-16zM112 102h16v2h-16zM108 104h8v2h-8zM124 104h8v2h-8zM106 106h6v2h-6zM128 106h6v2h-6zM104 108h6v2h-6zM130 108h6v2h-6zM104 110h4v2h-4zM132 110h4v2h-4zM102 112h4v2h-4zM116 112h8v2h-8zM134 112h4v2h-4zM102 114h4v2h-4zM114 114h12v2h-12zM134 114h4v2h-4zM102 116h2v2h-2zM112 116h4v2h-4zM124 116h4v2h-4zM136 116h2v2h-2zM102 118h14v2h-14zM124 118h14v2h-14zM102 120h14v2h-14zM124 120h14v2h-14zM102 122h2v2h-2zM112 122h4v2h-4zM124 122h4v2h-4zM136 122h2v2h-2zM102 124h4v2h-4zM114 124h12v2h-12zM134 124h4v2h-4zM102 126h4v2h-4zM116 126h8v2h-8zM134 126h4v2h-4zM104 128h4v2h-4zM132 128h4v2h-4zM104 130h6v2h-6zM130 130h6v2h-6zM106 132h6v2h-6zM128 132h6v2h-6zM108 134h8v2h-8zM124 134h8v2h-8zM112 136h16v2h-16z'/%3E%3C/svg%3E");
   }
 }
 
@@ -2240,7 +2240,8 @@ a.logo {
     border-radius: 14px 14px 48px 14px;
   }
 
-  .dex-device .play-main > .card {
+  .dex-device .play-main > .card,
+  .dex-device .play-side > .final {
     flex: 1;
   }
 
@@ -2267,7 +2268,7 @@ a.logo {
 }
 
 /* ---- Desktop only: the Poké Ball wallpaper slowly drifts ----
-   The pattern moves to its own fixed layer and slides by exactly one 120px tile per loop, so it
+   The pattern moves to its own fixed layer and slides by exactly one 160px tile per loop, so it
    repeats seamlessly. Moving a layer (transform) is cheap for the browser, unlike animating the
    page background itself. Phones keep the still background above. */
 
@@ -2279,28 +2280,489 @@ a.logo {
   body::after {
     content: '';
     position: fixed;
-    inset: -120px; /* one tile of slack on every side, so the edges never show while it moves */
+    inset: -160px; /* one tile of slack on every side, so the edges never show while it moves */
     z-index: -1;
     pointer-events: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='none' stroke='%232b2838' stroke-opacity='.07' stroke-width='3'%3E%3Ccircle cx='30' cy='30' r='17'/%3E%3Cpath d='M13 30h11m12 0h11'/%3E%3Ccircle cx='30' cy='30' r='6'/%3E%3Ccircle cx='90' cy='90' r='17'/%3E%3Cpath d='M73 90h11m12 0h11'/%3E%3Ccircle cx='90' cy='90' r='6'/%3E%3C/g%3E%3C/svg%3E");
-    animation: wallpaper-drift 30s linear infinite;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' shape-rendering='crispEdges'%3E%3Cpath fill='%232b2838' fill-opacity='0.07' d='M32 22h16v2h-16zM28 24h8v2h-8zM44 24h8v2h-8zM26 26h6v2h-6zM48 26h6v2h-6zM24 28h6v2h-6zM50 28h6v2h-6zM24 30h4v2h-4zM52 30h4v2h-4zM22 32h4v2h-4zM36 32h8v2h-8zM54 32h4v2h-4zM22 34h4v2h-4zM34 34h12v2h-12zM54 34h4v2h-4zM22 36h2v2h-2zM32 36h4v2h-4zM44 36h4v2h-4zM56 36h2v2h-2zM22 38h14v2h-14zM44 38h14v2h-14zM22 40h14v2h-14zM44 40h14v2h-14zM22 42h2v2h-2zM32 42h4v2h-4zM44 42h4v2h-4zM56 42h2v2h-2zM22 44h4v2h-4zM34 44h12v2h-12zM54 44h4v2h-4zM22 46h4v2h-4zM36 46h8v2h-8zM54 46h4v2h-4zM24 48h4v2h-4zM52 48h4v2h-4zM24 50h6v2h-6zM50 50h6v2h-6zM26 52h6v2h-6zM48 52h6v2h-6zM28 54h8v2h-8zM44 54h8v2h-8zM32 56h16v2h-16zM112 102h16v2h-16zM108 104h8v2h-8zM124 104h8v2h-8zM106 106h6v2h-6zM128 106h6v2h-6zM104 108h6v2h-6zM130 108h6v2h-6zM104 110h4v2h-4zM132 110h4v2h-4zM102 112h4v2h-4zM116 112h8v2h-8zM134 112h4v2h-4zM102 114h4v2h-4zM114 114h12v2h-12zM134 114h4v2h-4zM102 116h2v2h-2zM112 116h4v2h-4zM124 116h4v2h-4zM136 116h2v2h-2zM102 118h14v2h-14zM124 118h14v2h-14zM102 120h14v2h-14zM124 120h14v2h-14zM102 122h2v2h-2zM112 122h4v2h-4zM124 122h4v2h-4zM136 122h2v2h-2zM102 124h4v2h-4zM114 124h12v2h-12zM134 124h4v2h-4zM102 126h4v2h-4zM116 126h8v2h-8zM134 126h4v2h-4zM104 128h4v2h-4zM132 128h4v2h-4zM104 130h6v2h-6zM130 130h6v2h-6zM106 132h6v2h-6zM128 132h6v2h-6zM108 134h8v2h-8zM124 134h8v2h-8zM112 136h16v2h-16z'/%3E%3C/svg%3E");
+    animation: wallpaper-drift 40s linear infinite;
   }
 
   @keyframes wallpaper-drift {
     to {
-      transform: translate(120px, 120px);
+      transform: translate(160px, 160px);
     }
   }
 }
 
 @media (min-width: 900px) and (prefers-color-scheme: dark) {
   body::after {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.05' stroke-width='3'%3E%3Ccircle cx='30' cy='30' r='17'/%3E%3Cpath d='M13 30h11m12 0h11'/%3E%3Ccircle cx='30' cy='30' r='6'/%3E%3Ccircle cx='90' cy='90' r='17'/%3E%3Cpath d='M73 90h11m12 0h11'/%3E%3Ccircle cx='90' cy='90' r='6'/%3E%3C/g%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' shape-rendering='crispEdges'%3E%3Cpath fill='%23ffffff' fill-opacity='0.05' d='M32 22h16v2h-16zM28 24h8v2h-8zM44 24h8v2h-8zM26 26h6v2h-6zM48 26h6v2h-6zM24 28h6v2h-6zM50 28h6v2h-6zM24 30h4v2h-4zM52 30h4v2h-4zM22 32h4v2h-4zM36 32h8v2h-8zM54 32h4v2h-4zM22 34h4v2h-4zM34 34h12v2h-12zM54 34h4v2h-4zM22 36h2v2h-2zM32 36h4v2h-4zM44 36h4v2h-4zM56 36h2v2h-2zM22 38h14v2h-14zM44 38h14v2h-14zM22 40h14v2h-14zM44 40h14v2h-14zM22 42h2v2h-2zM32 42h4v2h-4zM44 42h4v2h-4zM56 42h2v2h-2zM22 44h4v2h-4zM34 44h12v2h-12zM54 44h4v2h-4zM22 46h4v2h-4zM36 46h8v2h-8zM54 46h4v2h-4zM24 48h4v2h-4zM52 48h4v2h-4zM24 50h6v2h-6zM50 50h6v2h-6zM26 52h6v2h-6zM48 52h6v2h-6zM28 54h8v2h-8zM44 54h8v2h-8zM32 56h16v2h-16zM112 102h16v2h-16zM108 104h8v2h-8zM124 104h8v2h-8zM106 106h6v2h-6zM128 106h6v2h-6zM104 108h6v2h-6zM130 108h6v2h-6zM104 110h4v2h-4zM132 110h4v2h-4zM102 112h4v2h-4zM116 112h8v2h-8zM134 112h4v2h-4zM102 114h4v2h-4zM114 114h12v2h-12zM134 114h4v2h-4zM102 116h2v2h-2zM112 116h4v2h-4zM124 116h4v2h-4zM136 116h2v2h-2zM102 118h14v2h-14zM124 118h14v2h-14zM102 120h14v2h-14zM124 120h14v2h-14zM102 122h2v2h-2zM112 122h4v2h-4zM124 122h4v2h-4zM136 122h2v2h-2zM102 124h4v2h-4zM114 124h12v2h-12zM134 124h4v2h-4zM102 126h4v2h-4zM116 126h8v2h-8zM134 126h4v2h-4zM104 128h4v2h-4zM132 128h4v2h-4zM104 130h6v2h-6zM130 130h6v2h-6zM106 132h6v2h-6zM128 132h6v2h-6zM108 134h8v2h-8zM124 134h8v2h-8zM112 136h16v2h-16z'/%3E%3C/svg%3E");
   }
 }
 
 @media (min-width: 900px) and (prefers-reduced-motion: reduce) {
   body::after {
     animation: none;
+  }
+}
+
+/* ---- Desktop results on one screen: compact trainer card, each team as one row of six ---- */
+
+@media (min-width: 900px) {
+  .dex-device .final {
+    gap: 8px;
+    padding: 14px;
+  }
+
+  .dex-device .final h3 {
+    margin-top: 2px;
+  }
+
+  .dex-device .trainer-card {
+    gap: 2px;
+    padding: 10px 14px 12px;
+  }
+
+  .dex-device .trainer-card-top {
+    padding-bottom: 4px;
+    margin-bottom: 2px;
+  }
+
+  .dex-device .trainer-card .rank-title {
+    font-size: 2rem;
+  }
+
+  .dex-device .rank-blurb,
+  .dex-device .score,
+  .dex-device .shiny-count {
+    font-size: 0.9rem;
+  }
+
+  .dex-device .team.is-yours,
+  .dex-device .team.is-mystery {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .dex-device .team.is-yours > li,
+  .dex-device .team.is-mystery > li {
+    width: auto;
+    min-width: 0;
+    padding: 8px 2px 6px;
+  }
+
+  /* Sprites are sized in the markup (104px / 60px); one compact size for both rows here. */
+  .dex-device .team .sprite {
+    width: 52px !important;
+    height: 52px !important;
+  }
+
+  .dex-device .team .team-name {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.72rem;
+  }
+
+  .dex-device .team .stat-pill {
+    padding: 0 4px;
+    font-size: 0.62rem;
+  }
+
+  .dex-device .team .team-value {
+    font-size: 1.2rem;
+  }
+
+  .dex-device .shiny-ribbon {
+    font-size: 0.6rem;
+  }
+}
+
+/* Desktop results: your team as two rows of three (bigger cards; the left half has room) */
+@media (min-width: 900px) {
+  .dex-device .team.is-yours {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .dex-device .team.is-yours > li {
+    padding: 10px 6px 8px;
+  }
+
+  .dex-device .team.is-yours .sprite {
+    width: 72px !important;
+    height: 72px !important;
+  }
+
+  .dex-device .team.is-yours .team-name {
+    font-size: 0.85rem;
+  }
+
+  .dex-device .team.is-yours .stat-pill {
+    font-size: 0.7rem;
+  }
+
+  .dex-device .team.is-yours .team-value {
+    font-size: 1.5rem;
+  }
+}
+
+/* Results: keep each section's caption tight under its heading ("The mystery stat line") */
+.final h3 + p {
+  margin-top: -14px; /* cancels the card's 12px gap and then some */
+  line-height: 1.15; /* no extra space above the caption's first line */
+}
+
+@media (min-width: 900px) {
+  .dex-device .final h3 + p {
+    margin-top: -10px; /* the desktop card's gap is 8px */
+  }
+}
+
+/* Mystery stat line cards: a much thinner outline than your team's */
+.team.is-mystery > li {
+  border-width: 1px;
+}
+
+/* Mystery stat line: heading, caption and its six cards read as one block */
+.final h3 + p + .team.is-mystery {
+  margin-top: -2px; /* ~10px between the caption and the cards */
+}
+
+@media (min-width: 900px) {
+  .dex-device .final h3 + p + .team.is-mystery {
+    margin-top: 4px; /* desktop gap is 8px: ~12px between the caption and the cards */
+  }
+}
+
+/* Result buttons (Share / Play unlimited / Replay / New puzzle): a little shorter */
+.actions .btn {
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+
+/* ---- Desktop results: rule + mystery team on the left, trainer card + your team on the right ---- */
+
+@media (min-width: 900px) {
+  /* Short, horizontal trainer card: the ball on the left, the rank and score beside it */
+  .dex-device .trainer-card {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 16px;
+    justify-items: start;
+    text-align: left;
+  }
+
+  .dex-device .trainer-card-top {
+    grid-column: 1 / -1;
+  }
+
+  .dex-device .trainer-card > .ball {
+    grid-column: 1;
+    grid-row: 2 / span 5;
+    align-self: center;
+    justify-self: center;
+  }
+
+  .dex-device .trainer-card > :not(.trainer-card-top):not(.ball) {
+    grid-column: 2;
+  }
+
+  .dex-device .trainer-card .rank-title {
+    font-size: 1.8rem;
+  }
+
+  /* The left column's cards share its height: the rule card on top, the mystery team below */
+  .dex-device .play.is-done .play-side > .prompt {
+    flex: none;
+  }
+
+  /* Your team, two rows of three, a little smaller so everything fits on one screen */
+  .dex-device .team.is-yours {
+    gap: 8px;
+  }
+
+  .dex-device .team.is-yours > li {
+    padding: 8px 4px 6px;
+  }
+
+  .dex-device .team.is-yours .sprite {
+    width: 60px !important;
+    height: 60px !important;
+  }
+
+  .dex-device .team.is-yours .team-value {
+    font-size: 1.35rem;
+  }
+}
+
+/* Desktop results: the mystery stat line fills its half like your team does: two rows of three,
+   same card sizes, stretched to the height left under the rule card. */
+@media (min-width: 900px) {
+  .dex-device .play-side > .final {
+    grid-template-rows: auto auto 1fr; /* heading, caption, then the cards take the rest */
+  }
+
+  .dex-device .team.is-mystery {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-rows: 1fr;
+    align-self: stretch;
+    gap: 8px;
+  }
+
+  .dex-device .team.is-mystery > li {
+    align-content: center;
+    padding: 8px 4px 6px;
+  }
+
+  .dex-device .team.is-mystery .sprite {
+    width: 60px !important;
+    height: 60px !important;
+  }
+
+  .dex-device .team.is-mystery .team-name {
+    font-size: 0.85rem;
+  }
+
+  .dex-device .team.is-mystery .stat-pill {
+    font-size: 0.7rem;
+  }
+
+  .dex-device .team.is-mystery .team-value {
+    font-size: 1.35rem;
+  }
+}
+
+/* Desktop results: mystery cards look and space exactly like "Your team" */
+@media (min-width: 900px) {
+  .dex-device .play-side > .final {
+    grid-template-rows: none;
+    align-content: start;
+  }
+
+  .dex-device .team.is-mystery {
+    grid-auto-rows: auto;
+    align-self: start;
+    gap: 8px;
+  }
+
+  .dex-device .team.is-mystery > li {
+    align-content: start;
+    padding: 8px 4px 6px;
+    border-width: 3px;
+    border-style: solid;
+  }
+
+  /* Shiny matches keep their gold look */
+  .dex-device .team.is-mystery > li:not(.is-shiny) {
+    border-color: var(--line);
+    background: color-mix(in srgb, var(--c) 25%, var(--card));
+    box-shadow: var(--pop-sm);
+  }
+}
+
+/* Desktop results: the mystery card spreads its title, caption and cards evenly over its full height
+   (equal space above, between and below), replacing the manual spacing tweaks used elsewhere. */
+@media (min-width: 900px) {
+  .dex-device .play-side > .final {
+    align-content: space-evenly;
+    gap: 0;
+  }
+
+  .dex-device .play-side > .final h3,
+  .dex-device .play-side > .final h3 + p,
+  .dex-device .play-side > .final .team.is-mystery {
+    margin: 0;
+  }
+}
+
+/* Desktop results: "The mystery stat line" heading close to the rule title's size */
+@media (min-width: 900px) {
+  .dex-device .play-side > .final h3 {
+    font-size: 1.55rem;
+  }
+}
+
+/* Desktop, in game: the six stat slots grow to fill the board's spare height */
+@media (min-width: 900px) {
+  .dex-device .play-side .board .slots {
+    flex: 1;
+    align-content: stretch;
+    margin-bottom: 0;
+  }
+
+  .dex-device .play-side .board .slot {
+    min-height: 110px;
+    align-content: space-evenly;
+  }
+
+  /* Sprites are sized in the markup (36px); bigger here now the slots are taller */
+  .dex-device .play-side .board .slot .sprite {
+    width: 56px !important;
+    height: 56px !important;
+  }
+
+  .dex-device .play-side .board .slot-value {
+    font-size: 1.45rem;
+  }
+
+  .dex-device .play-side .board .slot-empty {
+    margin-top: 0;
+    font-size: 1.15rem;
+  }
+}
+
+/* Desktop, in game: your team's six stat slots in two rows of three */
+@media (min-width: 900px) {
+  .dex-device .play-side .board .slots {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-rows: 1fr;
+    gap: 8px;
+  }
+}
+
+/* Desktop, in game: each slot's stat tag stays pinned at the top (it no longer jumps when the slot
+   fills); the sprite + number, or "now!" / "…", is centered in the space below it. */
+@media (min-width: 900px) {
+  .dex-device .play-side .board .slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding-top: 12px;
+  }
+
+  .dex-device .play-side .board .slot > .stat-pill {
+    flex: none;
+  }
+
+  .dex-device .play-side .board .slot > .sprite {
+    margin-top: auto;
+  }
+
+  .dex-device .play-side .board .slot > .slot-value {
+    margin-bottom: auto;
+  }
+
+  .dex-device .play-side .board .slot > .slot-empty {
+    margin-block: auto;
+  }
+}
+
+/* Desktop, in game: the lock-in row sits at the bottom of the picker card (right half) */
+@media (min-width: 900px) {
+  .dex-device .picker .lock-row {
+    margin-top: 0;
+    padding-top: 12px;
+    border-top: 2px dashed var(--soft-line);
+  }
+}
+
+/* Desktop, in game: the "HP!" call-out sits at the top of the team card */
+@media (min-width: 900px) {
+  .dex-device .board > .call-out {
+    margin-bottom: 14px;
+  }
+}
+
+/* ---- Turn timer, styled after the Gen 4 HP bar: a dark plate with a TIME tag and a two-tone bar
+   that steps green -> yellow -> red, with the seconds beside it ---- */
+.turn-timer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.turn-timer-frame {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 6px 3px 4px;
+  border: 3px solid #2b2838;
+  border-radius: 6px 16px 16px 6px; /* rounded right end, like the HP plate */
+  background: #4a5160;
+  box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.18);
+}
+
+.turn-timer-label {
+  padding: 0 3px;
+  color: #f8d030;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-shadow: 1px 1px 0 #2b2838;
+}
+
+.turn-timer-track {
+  flex: 1;
+  height: 12px;
+  border: 2px solid #2b2838;
+  border-radius: 3px;
+  background: #5b6270;
+  box-shadow: inset 0 2px 0 rgb(0 0 0 / 0.25);
+  overflow: hidden;
+}
+
+/* Two-tone fill: a lighter strip on top, the main color below */
+.turn-timer-fill {
+  height: 100%;
+  background: linear-gradient(var(--hp-light) 0 42%, var(--hp-main) 42%);
+  transition: width 0.1s linear;
+}
+
+.turn-timer.is-green { --hp-light: #70f8a8; --hp-main: #3ac470; }
+.turn-timer.is-yellow { --hp-light: #f8e038; --hp-main: #c8a808; }
+.turn-timer.is-red { --hp-light: #f87058; --hp-main: #c8383c; }
+
+.turn-timer-secs {
+  min-width: 2.6em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.turn-timer.is-low .turn-timer-secs {
+  color: var(--bad);
+  animation: blink 0.5s steps(1) infinite;
+}
+
+/* Phones: the timer sits above the search bar */
+@media (max-width: 899px) {
+  .picker .turn-timer {
+    order: -1;
+  }
+}
+
+/* The call-out sits at the top of the team card on every screen size */
+.board > .call-out {
+  margin-bottom: 12px;
+}
+
+/* A stat whose timer ran out */
+.slot.is-missed .slot-empty {
+  color: var(--bad);
+  opacity: 1;
+}
+
+/* Results: your team keeps a solid outline; the mystery stat line gets a thin dotted border */
+.final .team.is-yours > li {
+  border-width: 3px;
+  border-style: solid;
+}
+
+.final .team.is-mystery > li {
+  border-width: 2px;
+  border-style: dotted;
+}
+
+/* Desktop, in game: the timer and the keyboard hint sit together, close to the rest of the picker */
+@media (min-width: 900px) {
+  .dex-device .picker .message-slot {
+    min-height: 0;
+    align-content: start;
+  }
+
+  .dex-device .picker .turn-timer + .message-slot {
+    margin-top: -4px;
   }
 }
